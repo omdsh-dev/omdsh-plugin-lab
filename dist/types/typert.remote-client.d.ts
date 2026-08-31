@@ -1,4 +1,4 @@
-import type { SessionId } from '@deepseek-ai/dsh-client-runtime/client';
+import type { SessionId } from '@deepseek-ai/dsh-session/types';
 import type { RemoteResult, TypertRemoteContribution } from '@deepseek-ai/dsh-typert-protocol';
 import type { ExperienceVerdict, FeedbackCategory, PluginLabPanelAction, PluginLabPanelProbe, PluginLabRevision, ReceiptBoxSnapshot, TrialPluginRef } from './protocol.js';
 interface PluginLabRemoteNamespace {

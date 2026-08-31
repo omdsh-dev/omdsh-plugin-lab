@@ -77,12 +77,12 @@ describe('DSH strict feedback integration', () => {
     ]))
     expect(commandNames).not.toContain('omdsh-reset-id')
 
-    await ctx.commands.execute(agent, '/omdsh-start @example/plugin#1.0.0', signal)
-    const health = await ctx.commands.execute(agent, '/omdsh-probe', signal)
+    await ctx.commands.execute(agent, '/omdsh-start @example/plugin#1.0.0', [], signal)
+    const health = await ctx.commands.execute(agent, '/omdsh-probe', [], signal)
     expect(health?.result.text).toContain('暂时无法判断')
     expect(health?.result.text).toBe('@example/plugin · 暂时无法判断')
 
-    const feedback = await ctx.commands.execute(agent, '/omdsh-result bad reliability', signal)
+    const feedback = await ctx.commands.execute(agent, '/omdsh-result bad reliability', [], signal)
     expect(feedback?.result.text).toContain('稳定性')
     expect(feedback?.result.text).toContain('不好用')
     expect(feedback?.result.text).toContain('不会自动附带本地任务、对话、Prompt、回复、日志或文件')
@@ -108,7 +108,7 @@ describe('DSH strict feedback integration', () => {
       'message', 'stack', 'crash', 'session', 'locale', 'platform', 'path',
     ]
     for (const key of forbidden) expect(stored.event).not.toHaveProperty(key)
-    const inbox = await ctx.commands.execute(agent, '/omdsh-inbox --peek', signal)
+    const inbox = await ctx.commands.execute(agent, '/omdsh-inbox --peek', [], signal)
     expect(inbox?.result.text).toContain('本地待确认 1')
     expect(inbox?.result.text).toContain('尚未发送：@example/plugin#1.0.0 在“稳定性”方面')
     expect(inbox?.result.text).not.toContain(dataDir)
@@ -123,8 +123,8 @@ describe('DSH strict feedback integration', () => {
       ingestUrl: 'http://127.0.0.1:9/events',
       retryIntervalMs: 60_000,
     })
-    await ctx.commands.execute(agent, '/omdsh-start plugin', signal)
-    const feedback = await ctx.commands.execute(agent, '/omdsh-result good general', signal)
+    await ctx.commands.execute(agent, '/omdsh-start plugin', [], signal)
+    const feedback = await ctx.commands.execute(agent, '/omdsh-result good general', [], signal)
     expect(feedback?.result.text).toContain('脱敏 Summary')
     expect(feedback?.result.text).toContain('点击“确认发送这份回执”前不会产生网络请求')
     await fiber.dispose()
@@ -152,7 +152,7 @@ describe('DSH strict feedback integration', () => {
       ingestUrl: `http://127.0.0.1:${address.port}/v1/experience-events`,
       retryIntervalMs: 60_000,
     })
-    await ctx.commands.execute(agent, '/omdsh-start plugin#1.0.0', signal)
+    await ctx.commands.execute(agent, '/omdsh-start plugin#1.0.0', [], signal)
     const panel = ctx.get('pluginLab') as PluginLabPanelService
     const commandRowsBefore = agent.session.events.filter(event => event.type === 'command/run').length
     expect(panel.record(agent, 'mixed', 'compatibility')).toMatchObject({ ok: true })
@@ -187,10 +187,10 @@ describe('DSH strict feedback integration', () => {
   it('rejects free-text trial and verdict inputs instead of storing them', async () => {
     const root = mkdtempSync(join(tmpdir(), 'omdsh-plugin-lab-'))
     const { ctx, fiber, agent, signal } = await runtime({ dataDir: join(root, 'data') })
-    const start = await ctx.commands.execute(agent, '/omdsh-start plugin private-task-label', signal)
+    const start = await ctx.commands.execute(agent, '/omdsh-start plugin private-task-label', [], signal)
     expect(start?.result.kind).toBe('error')
-    await ctx.commands.execute(agent, '/omdsh-start plugin', signal)
-    const result = await ctx.commands.execute(agent, '/omdsh-result bad reliability secret-note', signal)
+    await ctx.commands.execute(agent, '/omdsh-start plugin', [], signal)
+    const result = await ctx.commands.execute(agent, '/omdsh-result bad reliability secret-note', [], signal)
     expect(result?.result.kind).toBe('error')
     await fiber.dispose()
   })
@@ -200,13 +200,13 @@ describe('DSH strict feedback integration', () => {
     const root = mkdtempSync(join(tmpdir(), 'omdsh-plugin-lab-'))
     const { ctx, fiber, session, agent, signal } = await runtime({ dataDir: join(root, 'data') })
     expect(process.listeners('uncaughtExceptionMonitor')).toEqual(before)
-    await ctx.commands.execute(agent, '/omdsh-start plugin', signal)
+    await ctx.commands.execute(agent, '/omdsh-start plugin', [], signal)
     session.append('assistant/message', {
       turn: 1,
       step: 1,
       message: { role: 'assistant', content: [{ type: 'text', text: 'CANARY_SECRET_TOKEN' }] } as never,
     }, { surfaceOp: 'append' })
-    await ctx.commands.execute(agent, '/omdsh-result good result_quality', signal)
+    await ctx.commands.execute(agent, '/omdsh-result good result_quality', [], signal)
     const stored = readFileSync(join(root, 'data', 'feedback-v4.ndjson'), 'utf8')
     expect(stored).not.toContain('CANARY_SECRET_TOKEN')
     await fiber.dispose()

@@ -1,5 +1,5 @@
 import type { MessageId } from '@deepseek-ai/dsh-client-connection/client';
-import type { ConversationNode } from '@deepseek-ai/dsh-client-runtime/client';
+import type { ChatSnapshot } from '@deepseek-ai/dsh-client-ui-chat/client';
 export interface AssistantAnchor {
     readonly messageId: MessageId;
     readonly time: number;
@@ -8,4 +8,4 @@ export interface AssistantAnchor {
  * Reads only the finalized message identity and timestamp needed to place the
  * receipt controls. It never reads message blocks, tool arguments or results.
  */
-export declare function latestAssistantAnchor(nodes: readonly ConversationNode[]): AssistantAnchor | undefined;
+export declare function latestAssistantAnchor(snapshot: Pick<ChatSnapshot, 'order' | 'nodes'>): AssistantAnchor | undefined;

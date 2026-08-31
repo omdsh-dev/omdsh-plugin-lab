@@ -4,7 +4,7 @@ import { type ExperienceVerdict, type FeedbackCategory, type FeedbackPreview, ty
 export declare const AGENT_ASSESSMENT_TOOL = "omdsh_analyze_plugin_experience";
 export declare const AGENT_PREVIEW_TOOL = "omdsh_preview_plugin_feedback";
 export declare const AGENT_PREPARE_TOOL = "omdsh_prepare_plugin_receipt";
-/** A raw ToolDefinition is used so the rc.6 input schema is closed as well as the output. */
+/** A raw ToolDefinition is used so the input schema is closed as well as the output. */
 export declare function createAgentAssessmentTool(assess: (agent: Agent | undefined) => SafeExperienceAssessment): ToolDefinition;
 /**
  * Pure preview tool: finite enum input, fixed-template output, and no storage or network side effect.

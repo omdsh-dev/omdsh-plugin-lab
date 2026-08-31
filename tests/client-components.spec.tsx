@@ -2,7 +2,8 @@
 import { useSyncExternalStore } from 'react'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import type { MessageId } from '@deepseek-ai/dsh-client-connection/client'
-import type { ConversationSnapshot, SessionId } from '@deepseek-ai/dsh-client-runtime/client'
+import type { AssistantMessageNode, ChatSnapshot } from '@deepseek-ai/dsh-client-ui-chat/client'
+import type { SessionId } from '@deepseek-ai/dsh-session/types'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { ExperienceVerdict, FeedbackCategory, PluginLabRevision, TrialPluginRef } from '../src/protocol.js'
 import { ExperienceResultCard, type ExperienceResultCardProps } from '../src/client/ExperienceResultCard.js'
@@ -32,7 +33,7 @@ function remote(overrides: Partial<PluginLabRemote> = {}): PluginLabRemote {
 
 function propsFor(
   controller: LabController,
-  nodes: ConversationSnapshot['nodes'] = [],
+  nodes: readonly AssistantMessageNode[] = [],
   overrides: Partial<PluginLabButtonProps> = {},
 ): PluginLabButtonProps {
   const usePluginLab = <T,>(selector: (view: ReturnType<LabController['getSnapshot']>) => T): T => {
@@ -41,7 +42,7 @@ function propsFor(
   }
   return {
     usePluginLab,
-    useSession: <T,>(selector: (snapshot: ConversationSnapshot) => T): T => selector({ nodes } as ConversationSnapshot),
+    useChat: <T,>(selector: (snapshot: ChatSnapshot) => T): T => selector(chatSnapshot(nodes)),
     record: (verdict: ExperienceVerdict, category: FeedbackCategory) => controller.record(verdict, category),
     revise: (revision: PluginLabRevision) => controller.revise(revision),
     join: () => controller.join(),
@@ -57,7 +58,7 @@ function propsFor(
 
 function replyProps(
   controller: LabController,
-  nodes: ConversationSnapshot['nodes'],
+  nodes: readonly AssistantMessageNode[],
 ): ExperienceResultCardProps {
   return {
     ...propsFor(controller, nodes),
@@ -66,7 +67,31 @@ function replyProps(
   } as unknown as ExperienceResultCardProps
 }
 
-describe('rc.6 lightweight experience receipt', () => {
+function chatSnapshot(finalNodes: readonly AssistantMessageNode[]): ChatSnapshot {
+  const rows = finalNodes.map((finalNode, index) => ({
+    key: `assistant:${index}`,
+    node: {
+      kind: 'assistant-step',
+      data: {
+        status: 'settled',
+        turn: finalNode.turn,
+        step: finalNode.step,
+        blocks: finalNode.blocks,
+        time: finalNode.time,
+        finalNode,
+      },
+    },
+  }))
+  return {
+    order: rows.map(row => row.key),
+    nodes: {
+      get: (key: string) => rows.find(row => row.key === key)?.node,
+      values: () => rows.map(row => row.node),
+    },
+  } as unknown as ChatSnapshot
+}
+
+describe('alpha.2 lightweight experience receipt', () => {
   it('keeps one quiet entry while hiding contextual thumbs without a relevant trial', async () => {
     const controller = new LabController(remote({
       probe: async () => success({ active: true, health: 'ok', suggestedCategory: 'general', text: '插件运行正常' }),

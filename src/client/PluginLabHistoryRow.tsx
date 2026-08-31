@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react'
-import type { CommandRowProps } from '@deepseek-ai/dsh-client-ui-conversation/client'
+import type { CommandRowProps } from '@deepseek-ai/dsh-client-ui-chat/client'
 
 const cardStyle: CSSProperties = {
   display: 'grid',

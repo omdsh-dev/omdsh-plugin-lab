@@ -7,7 +7,7 @@ export interface Config {
     readonly dataDir?: string;
     readonly ingestUrl?: string;
     readonly allowShare?: boolean;
-    /** Deprecated deployment alias retained only so existing rc.6 configs keep working. */
+    /** Deprecated deployment alias retained so existing configurations keep working. */
     readonly allowAnonymousShare?: boolean;
     readonly authorizationEnv?: string;
     readonly requestTimeoutMs?: number;

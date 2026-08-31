@@ -126,7 +126,7 @@ function prepareArguments(value: unknown): ExperienceVerdict {
   return row.experience as ExperienceVerdict
 }
 
-/** A raw ToolDefinition is used so the rc.6 input schema is closed as well as the output. */
+/** A raw ToolDefinition is used so the input schema is closed as well as the output. */
 export function createAgentAssessmentTool(
   assess: (agent: Agent | undefined) => SafeExperienceAssessment,
 ): ToolDefinition {

@@ -5271,12 +5271,16 @@ function ExperienceReceiptControls({ view, record, revise, join, cancel, dismiss
 * Reads only the finalized message identity and timestamp needed to place the
 * receipt controls. It never reads message blocks, tool arguments or results.
 */
-function latestAssistantAnchor(nodes) {
-	for (let index = nodes.length - 1; index >= 0; index -= 1) {
-		const node = nodes[index];
-		if (node?.kind === "assistant" && node.messageId !== void 0) return {
-			messageId: node.messageId,
-			time: node.time
+function latestAssistantAnchor(snapshot) {
+	for (let index = snapshot.order.length - 1; index >= 0; index -= 1) {
+		const key = snapshot.order[index];
+		if (key === void 0) continue;
+		const node = snapshot.nodes.get(key);
+		if (node?.kind !== "assistant-step") continue;
+		const finalNode = node.data.finalNode;
+		if (finalNode?.messageId !== void 0) return {
+			messageId: finalNode.messageId,
+			time: finalNode.time
 		};
 	}
 }
@@ -5345,9 +5349,9 @@ function safeTrackingUrl(value) {
 	return value?.startsWith("https://") ? value : void 0;
 }
 /** One persistent receipt entry for selection, feedback and progress. */
-function PluginLabButton({ useSession, usePluginLab, record, revise, join, cancel, dismiss, selectPlugin, listPlugins, loadReceipts, discardReceipt }) {
+function PluginLabButton({ useChat, usePluginLab, record, revise, join, cancel, dismiss, selectPlugin, listPlugins, loadReceipts, discardReceipt }) {
 	const view = usePluginLab((value) => value);
-	const latest = useSession((snapshot) => latestAssistantAnchor(snapshot.nodes));
+	const latest = useChat(latestAssistantAnchor);
 	const [open, setOpen] = (0, react.useState)(false);
 	const [selecting, setSelecting] = (0, react.useState)(false);
 	const [showAll, setShowAll] = (0, react.useState)(false);
@@ -5814,9 +5818,9 @@ function PluginLabButton({ useSession, usePluginLab, record, revise, join, cance
 //#endregion
 //#region src/client/ExperienceResultCard.tsx
 /** Tiny feedback controls attached only to the first finalized reply after trial activation. */
-function ExperienceResultCard({ messageId, useSession, usePluginLab, record, revise, join, cancel, refresh, dismiss }) {
+function ExperienceResultCard({ messageId, useChat, usePluginLab, record, revise, join, cancel, refresh, dismiss }) {
 	const view = usePluginLab((value) => value);
-	const anchor = useSession((snapshot) => latestAssistantAnchor(snapshot.nodes));
+	const anchor = useChat(latestAssistantAnchor);
 	const belongsToTrial = view.activatedAt !== void 0 && anchor !== void 0 && anchor.time >= view.activatedAt && anchor.messageId === messageId;
 	(0, react.useEffect)(() => {
 		if (belongsToTrial) refresh();

@@ -101,14 +101,22 @@ describe('task-agnostic summary privacy invariants', () => {
       step: 1,
       messageId: 'reply-id',
     }
-    const first = latestAssistantAnchor([{
-      ...base,
-      blocks: [{ kind: 'text', text: 'CANARY_PRIVATE_PROMPT' }],
-    }] as never)
-    const second = latestAssistantAnchor([{
-      ...base,
-      blocks: [{ kind: 'tool-call', callId: 'secret', name: 'private_tool', argsRaw: 'TOKEN' }],
-    }] as never)
+    const snapshot = (blocks: readonly unknown[]) => ({
+      order: ['assistant:9'],
+      nodes: {
+        get: () => ({
+          kind: 'assistant-step',
+          data: { status: 'settled', finalNode: { ...base, blocks } },
+        }),
+        values: () => [],
+      },
+    })
+    const first = latestAssistantAnchor(snapshot([
+      { kind: 'text', text: 'CANARY_PRIVATE_PROMPT' },
+    ]) as never)
+    const second = latestAssistantAnchor(snapshot([
+      { kind: 'tool-call', callId: 'secret', name: 'private_tool', argsRaw: 'TOKEN' },
+    ]) as never)
     expect(first).toEqual({ messageId: 'reply-id', time: 1234 })
     expect(second).toEqual(first)
     expect(JSON.stringify(first)).not.toContain('CANARY')
