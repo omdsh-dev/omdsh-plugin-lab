@@ -24,8 +24,8 @@ const env = {
   NO_COLOR: '1',
 }
 
-if (run(dsh, ['--version'], project, env) !== '0.1.0-rc.6') {
-  throw new Error('plugin e2e must run against DSH 0.1.0-rc.6')
+if (run(dsh, ['--version'], project, env) !== '0.1.2-alpha.2') {
+  throw new Error('plugin e2e must run against DSH 0.1.2-alpha.2')
 }
 run(dsh, ['plugin', '--profile', profile, 'add', tarball], project, env)
 const profileManifest = JSON.parse(readFileSync(join(dshHome, 'profiles', profile, 'package.json'), 'utf8'))
@@ -70,7 +70,7 @@ function assertClientRegistration(source) {
   }
   Function('window', source)(browserWindow)
   if (registration?.id !== '@oh-my-dsh/plugin-lab' || typeof registration.factory !== 'function') {
-    throw new Error('client artifact did not register with the rc.6 __ModuleLoader__ protocol')
+    throw new Error('client artifact did not register with the alpha.2 __ModuleLoader__ protocol')
   }
   const modules = {
     react: React,
@@ -117,7 +117,7 @@ function run(command, args, cwd, commandEnv = process.env) {
 }
 
 async function bootAndInspect(command, cwd, profileName, commandEnv) {
-  const child = spawn(command, ['--profile', profileName, '--port', '0'], {
+  const child = spawn(command, ['--profile', profileName, '--port', '0', '--no-open'], {
     cwd,
     env: commandEnv,
     stdio: ['ignore', 'pipe', 'pipe'],
@@ -143,7 +143,14 @@ async function bootAndInspect(command, cwd, profileName, commandEnv) {
     })
   })
   try {
-    const home = await fetch(url)
+    const login = await fetch(url, { redirect: 'manual' })
+    const setCookie = login.headers.get('set-cookie')
+    if (login.status !== 303 || setCookie === null) {
+      throw new Error(`DSH Web token exchange returned HTTP ${login.status}`)
+    }
+    const cookie = setCookie.split(';', 1)[0]
+    const origin = new URL(url).origin
+    const home = await fetch(origin, { headers: { cookie } })
     if (!home.ok) throw new Error(`DSH Web homepage returned HTTP ${home.status}`)
     const html = await home.text()
     const escapedId = '@oh-my-dsh/plugin-lab'.replaceAll('/', '\\/')
@@ -151,11 +158,11 @@ async function bootAndInspect(command, cwd, profileName, commandEnv) {
     if (entry?.[1] === undefined) {
       throw new Error(`DSH Web boot manifest omitted @oh-my-dsh/plugin-lab\n${html.slice(0, 2_000)}`)
     }
-    const client = await fetch(new URL(entry[1], url))
+    const client = await fetch(new URL(entry[1], origin), { headers: { cookie } })
     if (!client.ok) throw new Error(`DSH Web client artifact returned HTTP ${client.status}`)
     const source = await client.text()
     if (!source.startsWith('window.__ModuleLoader__.load({ id: "@oh-my-dsh/plugin-lab"')) {
-      throw new Error('served client artifact does not use the rc.6 module loader protocol')
+      throw new Error('served client artifact does not use the alpha.2 module loader protocol')
     }
   } finally {
     await interrupt(child, output)

@@ -43,7 +43,7 @@ export interface Config {
   readonly dataDir?: string
   readonly ingestUrl?: string
   readonly allowShare?: boolean
-  /** Deprecated deployment alias retained only so existing rc.6 configs keep working. */
+  /** Deprecated deployment alias retained so existing configurations keep working. */
   readonly allowAnonymousShare?: boolean
   readonly authorizationEnv?: string
   readonly requestTimeoutMs?: number
@@ -425,7 +425,7 @@ export function apply(ctx: Context, rawConfig: Config): void {
       if (result.ok) {
         draftsBySession.delete(key)
         trials.delete(key)
-        await ctx.commands.execute(agent, '/omdsh-history', new AbortController().signal)
+        await ctx.commands.execute(agent, '/omdsh-history', [], new AbortController().signal)
       }
       return result
     },
@@ -436,7 +436,7 @@ export function apply(ctx: Context, rawConfig: Config): void {
   })
 
   // Optional capability: headless command-only tests still work, while a normal
-  // rc.6 Agent runtime receives the closed, zero-argument assessment tool.
+  // Agent runtime receives the closed, zero-argument assessment tool.
   ctx.inject(['tools'], toolCtx => {
     toolCtx.tools.register(createAgentAssessmentTool(agent => assessTrial(agentSessionKey(agent))))
     toolCtx.tools.register(createAgentPreviewTool((agent, experience, category) => (

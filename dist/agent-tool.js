@@ -108,7 +108,7 @@ function prepareArguments(value) {
     }
     return row.experience;
 }
-/** A raw ToolDefinition is used so the rc.6 input schema is closed as well as the output. */
+/** A raw ToolDefinition is used so the input schema is closed as well as the output. */
 export function createAgentAssessmentTool(assess) {
     return {
         name: AGENT_ASSESSMENT_TOOL,

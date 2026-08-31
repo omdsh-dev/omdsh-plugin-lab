@@ -361,7 +361,7 @@ export function apply(ctx, rawConfig) {
             if (result.ok) {
                 draftsBySession.delete(key);
                 trials.delete(key);
-                await ctx.commands.execute(agent, '/omdsh-history', new AbortController().signal);
+                await ctx.commands.execute(agent, '/omdsh-history', [], new AbortController().signal);
             }
             return result;
         },
@@ -371,7 +371,7 @@ export function apply(ctx, rawConfig) {
         inbox: async () => readInbox(true),
     });
     // Optional capability: headless command-only tests still work, while a normal
-    // rc.6 Agent runtime receives the closed, zero-argument assessment tool.
+    // Agent runtime receives the closed, zero-argument assessment tool.
     ctx.inject(['tools'], toolCtx => {
         toolCtx.tools.register(createAgentAssessmentTool(agent => assessTrial(agentSessionKey(agent))));
         toolCtx.tools.register(createAgentPreviewTool((agent, experience, category) => (previewTrial(agentSessionKey(agent), experience, category))));

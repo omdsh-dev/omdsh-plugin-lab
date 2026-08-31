@@ -1,5 +1,5 @@
 import type { ClientRemote } from '@deepseek-ai/dsh-api-remotes/client'
-import type { SessionId } from '@deepseek-ai/dsh-client-runtime/client'
+import type { SessionId } from '@deepseek-ai/dsh-session/types'
 import type { HostObservable } from '@deepseek-ai/dsh-client-ui-slots'
 import type {
   ExperienceVerdict, FeedbackCategory, HealthStatus, PluginLabRevision, ReceiptBoxSnapshot, TrialPluginRef,

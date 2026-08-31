@@ -21,10 +21,10 @@ export type ExperienceResultCardProps =
 
 /** Tiny feedback controls attached only to the first finalized reply after trial activation. */
 export function ExperienceResultCard({
-  messageId, useSession, usePluginLab, record, revise, join, cancel, refresh, dismiss,
+  messageId, useChat, usePluginLab, record, revise, join, cancel, refresh, dismiss,
 }: ExperienceResultCardProps) {
   const view = usePluginLab(value => value)
-  const anchor = useSession(snapshot => latestAssistantAnchor(snapshot.nodes))
+  const anchor = useChat(latestAssistantAnchor)
   const belongsToTrial = view.activatedAt !== undefined
     && anchor !== undefined
     && anchor.time >= view.activatedAt

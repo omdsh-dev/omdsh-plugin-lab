@@ -99,11 +99,11 @@ function safeTrackingUrl(value: string | undefined): string | undefined {
 
 /** One persistent receipt entry for selection, feedback and progress. */
 export function PluginLabButton({
-  useSession, usePluginLab, record, revise, join, cancel, dismiss,
+  useChat, usePluginLab, record, revise, join, cancel, dismiss,
   selectPlugin, listPlugins, loadReceipts, discardReceipt,
 }: PluginLabButtonProps) {
   const view = usePluginLab(value => value)
-  const latest = useSession(snapshot => latestAssistantAnchor(snapshot.nodes))
+  const latest = useChat(latestAssistantAnchor)
   const [open, setOpen] = useState(false)
   const [selecting, setSelecting] = useState(false)
   const [showAll, setShowAll] = useState(false)

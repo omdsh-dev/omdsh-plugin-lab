@@ -1,5 +1,5 @@
 import { Context, Service } from '@deepseek-ai/cordis'
-import type { SessionId } from '@deepseek-ai/dsh-client-runtime/client'
+import type { SessionId } from '@deepseek-ai/dsh-session/types'
 import { SlotCore, type StoredEntry } from '@deepseek-ai/dsh-client-ui-slots'
 import { describe, expect, it, vi } from 'vitest'
 import type { LabInjected } from '../src/client/ExperienceResultCard.js'
@@ -9,7 +9,7 @@ import type { PluginLabRemote } from '../src/client/controller.js'
 
 const sid = (value: string): SessionId => value as SessionId
 
-/** Published rc.6 exposes SlotCore as ordinary ESM; this thin service adds Cordis fiber ownership. */
+/** Published alpha.2 exposes SlotCore as ordinary ESM; this thin service adds Cordis fiber ownership. */
 class TestSlotRegistry extends Service {
   readonly core = new SlotCore()
 
@@ -153,8 +153,8 @@ function assistantFace(
   return (entry?.inject as unknown as (id: SessionId) => LabInjected)(sessionId)
 }
 
-describe('rc.6 client plugin contract', () => {
-  it('registers lightweight result and no-reply fallback entries over real rc.6 slots', async () => {
+describe('alpha.2 client plugin contract', () => {
+  it('registers lightweight result and no-reply fallback entries over real alpha.2 slots', async () => {
     const b = await bench()
     expect(inject).toEqual(['slots', 'remote'])
     expect(b.mount).toHaveBeenCalledOnce()
