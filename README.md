@@ -1,13 +1,13 @@
 # Oh My DSH Plugin Lab
 
-Plugin Lab 0.6 是面向 DeepSeek Harness rc.6 的隐私优先“体验回执”。默认只有一个轻量入口 `体验回执`：点开同一张票据即可选择插件、让用户或 Agent 准备反馈、编辑一段短摘要、确认发送，并持续查看处理进度。它不是插件格子，也不会自动弹窗或常驻展开。
+Plugin Lab 0.7 是面向 DeepSeek Harness 0.3.0-rc.4 的隐私优先“体验回执”。默认只有一个轻量入口 `体验回执`：点开同一张票据即可选择插件、让用户或 Agent 准备反馈、编辑一段短摘要、确认发送，并持续查看处理进度。它不是插件格子，也不会自动弹窗或常驻展开。
 
 插件确实参与一次 Agent 回复时，该回复下方还会出现就地 `👍 👎`，但它只是快捷方式，不是第二个常驻入口。Agent 只接收一个安全胶囊：公开插件名、版本和 Host 状态枚举。客户端为摆放按钮只读取最新回复的消息 ID 与时间，不读取回复正文；任何反馈工具都不接收任务、文件或日志。
 
 ## 现在的体验
 
 1. 默认只显示一个 `体验回执` 小按钮；未读进展显示数字角标，明确故障或手动选中插件时显示“待反馈”。
-2. 点开后可从已安装插件中选择目标。这里仅调用 rc.6 Host 插件清单，读取公开 `moduleName`、启用状态和 Fiber 生命周期枚举，不读取插件配置或内容。
+2. 点开后可从已安装插件中选择目标。这里仅调用 0.3.0-rc.4 Host 插件清单，读取公开 `moduleName`、启用状态和 Fiber 生命周期枚举，不读取插件配置或内容。
 3. 用户可直接点 `👍 👎`，也可明确告诉 Agent“这个插件好用/不好用”。Agent 只能把这一个有限评价交给本地准备工具；用户未表达评价时必须询问，不能根据对话或结果自行猜测。
 4. Agent 按 Host 状态固定归类，并在同一张票据中生成默认 Summary；此时只保存到本机，没有网络请求。
 5. 点“内容可修改”后，体验、反馈分类和短 Summary 都会带着默认值进入编辑区；三者可以分别修改，修改枚举时不会实时重算 Summary，需要时可主动点“恢复默认文案”。点击“应用修改”才替换本地草稿；常见日志、路径、密钥、URL、邮箱和堆栈形态会被拒绝。插件对象和 Host 探活状态保持事实只读，选错对象可“取消并重选”。只有点击“确认发送”，所见内容才会发送。
@@ -39,15 +39,17 @@ Agent 可能已经拥有当前任务的正常会话上下文，但 Plugin Lab �
 ## 安装开发版本
 
 ```sh
-pnpm install
+pnpm install --frozen-lockfile
+pnpm exec playwright install chromium
+pnpm test:all
 pnpm pack:release
-dsh plugin --profile web add ./oh-my-dsh-plugin-lab-0.6.4.tgz
+dsh plugin --profile web add ./oh-my-dsh-plugin-lab-0.7.0-rc.1.tgz
 dsh --profile web
 ```
 
 Plugin Lab 是标准 DSH Bundle：`package.json` 通过 `dsh.bundle.patch` 声明 Host 插件，通过 `dsh.client` 注册一个输入区回执入口和回复下方的上下文快捷操作。插件选择、探活、脱敏预览、确认提交与进度查看都在这一入口中完成。
 
-版本 `0.6.4` 的 Peer 契约从 DSH `0.1.0-rc.6` 起。完整测试会执行真实的 rc.6 打包、安装、Host/Web 启动、Client Loader 注册和卸载。
+版本 `0.7.0-rc.1` 锁定 DSH `0.3.0-rc.4`。完整测试会执行真实的 0.3.0-rc.4 打包、安装、Host/Web 启动、Client Loader 注册和卸载。
 
 ## 兼容命令与 Agent 工具
 
@@ -181,4 +183,4 @@ GITHUB_REPORT_THRESHOLD=5
 pnpm test:all
 ```
 
-验证覆盖 v3/v4 Schema、Agent 探活/准备工具、体验/分类/Summary 独立编辑、显式恢复默认文案、敏感文本护栏、两阶段确认、回执进度、Client 真实点击、服务端未知字段拒绝、PostgreSQL 私有 Summary、GitHub 聚合隔离、聚合阈值、回执/复测，以及真实 DSH rc.6 安装与启动生命周期。
+验证覆盖 v3/v4 Schema、Agent 探活/准备工具、体验/分类/Summary 独立编辑、显式恢复默认文案、敏感文本护栏、两阶段确认、回执进度、Client 真实点击、服务端未知字段拒绝、PostgreSQL 私有 Summary、GitHub 聚合隔离、聚合阈值、回执/复测，以及真实 DSH 0.3.0-rc.4 安装与启动生命周期。

@@ -1,7 +1,8 @@
+import type { ChatSnapshot } from '@deepseek-ai/dsh-client-ui-chat/client'
 import { useEffect } from 'react'
 import type { InjectFace, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots'
 import type { ExperienceVerdict, FeedbackCategory, PluginLabRevision } from '../protocol.js'
-import type { LabController } from './controller.js'
+import type { LabController, LabView } from './controller.js'
 import { ExperienceReceiptControls } from './ExperienceReceiptControls.js'
 import { latestAssistantAnchor } from './message-anchor.js'
 
@@ -21,10 +22,10 @@ export type ExperienceResultCardProps =
 
 /** Tiny feedback controls attached only to the first finalized reply after trial activation. */
 export function ExperienceResultCard({
-  messageId, useSession, usePluginLab, record, revise, join, cancel, refresh, dismiss,
+  messageId, useChat, usePluginLab, record, revise, join, cancel, refresh, dismiss,
 }: ExperienceResultCardProps) {
-  const view = usePluginLab(value => value)
-  const anchor = useSession(snapshot => latestAssistantAnchor(snapshot.nodes))
+  const view = usePluginLab((value: LabView) => value)
+  const anchor = useChat((snapshot: ChatSnapshot) => latestAssistantAnchor(snapshot.legacy.nodes))
   const belongsToTrial = view.activatedAt !== undefined
     && anchor !== undefined
     && anchor.time >= view.activatedAt

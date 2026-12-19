@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import type { SessionId } from '@deepseek-ai/dsh-client-runtime/client'
+import type { SessionId } from '@deepseek-ai/dsh-client-connection/client'
 import { LabController, type PluginLabRemote } from '../src/client/controller.js'
 
 const SESSION = 'session' as SessionId

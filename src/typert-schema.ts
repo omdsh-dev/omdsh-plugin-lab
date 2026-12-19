@@ -76,9 +76,9 @@ export const PLUGIN_LAB_REMOTE_DESCRIPTORS = [
     scope: { context: 'agent', wire: 'agentId' },
     parameters: [{
       name: 'agent', wire: 'agentId', source: 'lookup' as const, lookup: 'agent',
-      codec: { mode: 'strict' as const, typeSymbol: '@deepseek-ai/dsh-session/types#SessionId', schema: agentId },
+      codec: { mode: 'strict' as const, typeSymbol: '@deepseek-ai/dsh-session/types#SessionId', create: () => agentId },
     }],
-    result: { mode: 'strict' as const, typeSymbol: '@oh-my-dsh/plugin-lab#PluginLabPanelProbe', schema: probeResult },
+    result: { mode: 'strict' as const, typeSymbol: '@oh-my-dsh/plugin-lab#PluginLabPanelProbe', create: () => probeResult },
     sourceLocation: { file: 'src/panel-service.ts', line: 24, column: 3 },
   },
   {
@@ -88,14 +88,14 @@ export const PLUGIN_LAB_REMOTE_DESCRIPTORS = [
     parameters: [
       {
         name: 'agent', wire: 'agentId', source: 'lookup' as const, lookup: 'agent',
-        codec: { mode: 'strict' as const, typeSymbol: '@deepseek-ai/dsh-session/types#SessionId', schema: agentId },
+        codec: { mode: 'strict' as const, typeSymbol: '@deepseek-ai/dsh-session/types#SessionId', create: () => agentId },
       },
       {
         name: 'plugin', wire: 'plugin', source: 'json' as const,
-        codec: { mode: 'strict' as const, typeSymbol: '@oh-my-dsh/plugin-lab#TrialPluginRef', schema: pluginRef },
+        codec: { mode: 'strict' as const, typeSymbol: '@oh-my-dsh/plugin-lab#TrialPluginRef', create: () => pluginRef },
       },
     ],
-    result: { mode: 'strict' as const, typeSymbol: '@oh-my-dsh/plugin-lab#PluginLabPanelAction', schema: actionResult },
+    result: { mode: 'strict' as const, typeSymbol: '@oh-my-dsh/plugin-lab#PluginLabPanelAction', create: () => actionResult },
     sourceLocation: { file: 'src/panel-service.ts', line: 33, column: 3 },
   },
   {
@@ -105,18 +105,18 @@ export const PLUGIN_LAB_REMOTE_DESCRIPTORS = [
     parameters: [
       {
         name: 'agent', wire: 'agentId', source: 'lookup' as const, lookup: 'agent',
-        codec: { mode: 'strict' as const, typeSymbol: '@deepseek-ai/dsh-session/types#SessionId', schema: agentId },
+        codec: { mode: 'strict' as const, typeSymbol: '@deepseek-ai/dsh-session/types#SessionId', create: () => agentId },
       },
       {
         name: 'verdict', wire: 'verdict', source: 'json' as const,
-        codec: { mode: 'strict' as const, typeSymbol: '@oh-my-dsh/plugin-lab#ExperienceVerdict', schema: verdict },
+        codec: { mode: 'strict' as const, typeSymbol: '@oh-my-dsh/plugin-lab#ExperienceVerdict', create: () => verdict },
       },
       {
         name: 'category', wire: 'category', source: 'json' as const,
-        codec: { mode: 'strict' as const, typeSymbol: '@oh-my-dsh/plugin-lab#FeedbackCategory', schema: category },
+        codec: { mode: 'strict' as const, typeSymbol: '@oh-my-dsh/plugin-lab#FeedbackCategory', create: () => category },
       },
     ],
-    result: { mode: 'strict' as const, typeSymbol: '@oh-my-dsh/plugin-lab#PluginLabPanelAction', schema: actionResult },
+    result: { mode: 'strict' as const, typeSymbol: '@oh-my-dsh/plugin-lab#PluginLabPanelAction', create: () => actionResult },
     sourceLocation: { file: 'src/panel-service.ts', line: 29, column: 3 },
   },
   {
@@ -126,14 +126,14 @@ export const PLUGIN_LAB_REMOTE_DESCRIPTORS = [
     parameters: [
       {
         name: 'agent', wire: 'agentId', source: 'lookup' as const, lookup: 'agent',
-        codec: { mode: 'strict' as const, typeSymbol: '@deepseek-ai/dsh-session/types#SessionId', schema: agentId },
+        codec: { mode: 'strict' as const, typeSymbol: '@deepseek-ai/dsh-session/types#SessionId', create: () => agentId },
       },
       {
         name: 'revision', wire: 'revision', source: 'json' as const,
-        codec: { mode: 'strict' as const, typeSymbol: '@oh-my-dsh/plugin-lab#PluginLabRevision', schema: revision },
+        codec: { mode: 'strict' as const, typeSymbol: '@oh-my-dsh/plugin-lab#PluginLabRevision', create: () => revision },
       },
     ],
-    result: { mode: 'strict' as const, typeSymbol: '@oh-my-dsh/plugin-lab#PluginLabPanelAction', schema: actionResult },
+    result: { mode: 'strict' as const, typeSymbol: '@oh-my-dsh/plugin-lab#PluginLabPanelAction', create: () => actionResult },
     sourceLocation: { file: 'src/panel-service.ts', line: 50, column: 3 },
   },
   {
@@ -142,9 +142,9 @@ export const PLUGIN_LAB_REMOTE_DESCRIPTORS = [
     scope: { context: 'agent', wire: 'agentId' },
     parameters: [{
       name: 'agent', wire: 'agentId', source: 'lookup' as const, lookup: 'agent',
-      codec: { mode: 'strict' as const, typeSymbol: '@deepseek-ai/dsh-session/types#SessionId', schema: agentId },
+      codec: { mode: 'strict' as const, typeSymbol: '@deepseek-ai/dsh-session/types#SessionId', create: () => agentId },
     }],
-    result: { mode: 'strict' as const, typeSymbol: '@oh-my-dsh/plugin-lab#PluginLabPanelAction', schema: actionResult },
+    result: { mode: 'strict' as const, typeSymbol: '@oh-my-dsh/plugin-lab#PluginLabPanelAction', create: () => actionResult },
     sourceLocation: { file: 'src/panel-service.ts', line: 38, column: 3 },
   },
   {
@@ -153,9 +153,9 @@ export const PLUGIN_LAB_REMOTE_DESCRIPTORS = [
     scope: { context: 'agent', wire: 'agentId' },
     parameters: [{
       name: 'agent', wire: 'agentId', source: 'lookup' as const, lookup: 'agent',
-      codec: { mode: 'strict' as const, typeSymbol: '@deepseek-ai/dsh-session/types#SessionId', schema: agentId },
+      codec: { mode: 'strict' as const, typeSymbol: '@deepseek-ai/dsh-session/types#SessionId', create: () => agentId },
     }],
-    result: { mode: 'strict' as const, typeSymbol: '@oh-my-dsh/plugin-lab#PluginLabPanelAction', schema: actionResult },
+    result: { mode: 'strict' as const, typeSymbol: '@oh-my-dsh/plugin-lab#PluginLabPanelAction', create: () => actionResult },
     sourceLocation: { file: 'src/panel-service.ts', line: 47, column: 3 },
   },
   {
@@ -165,14 +165,14 @@ export const PLUGIN_LAB_REMOTE_DESCRIPTORS = [
     parameters: [
       {
         name: 'agent', wire: 'agentId', source: 'lookup' as const, lookup: 'agent',
-        codec: { mode: 'strict' as const, typeSymbol: '@deepseek-ai/dsh-session/types#SessionId', schema: agentId },
+        codec: { mode: 'strict' as const, typeSymbol: '@deepseek-ai/dsh-session/types#SessionId', create: () => agentId },
       },
       {
         name: 'eventId', wire: 'eventId', source: 'json' as const,
-        codec: { mode: 'strict' as const, typeSymbol: 'string', schema: z.string() },
+        codec: { mode: 'strict' as const, typeSymbol: 'string', create: () => z.string() },
       },
     ],
-    result: { mode: 'strict' as const, typeSymbol: '@oh-my-dsh/plugin-lab#PluginLabPanelAction', schema: actionResult },
+    result: { mode: 'strict' as const, typeSymbol: '@oh-my-dsh/plugin-lab#PluginLabPanelAction', create: () => actionResult },
     sourceLocation: { file: 'src/panel-service.ts', line: 51, column: 3 },
   },
   {
@@ -182,14 +182,14 @@ export const PLUGIN_LAB_REMOTE_DESCRIPTORS = [
     parameters: [
       {
         name: 'agent', wire: 'agentId', source: 'lookup' as const, lookup: 'agent',
-        codec: { mode: 'strict' as const, typeSymbol: '@deepseek-ai/dsh-session/types#SessionId', schema: agentId },
+        codec: { mode: 'strict' as const, typeSymbol: '@deepseek-ai/dsh-session/types#SessionId', create: () => agentId },
       },
       {
         name: 'markRead', wire: 'markRead', source: 'json' as const,
-        codec: { mode: 'strict' as const, typeSymbol: 'boolean', schema: z.boolean() },
+        codec: { mode: 'strict' as const, typeSymbol: 'boolean', create: () => z.boolean() },
       },
     ],
-    result: { mode: 'strict' as const, typeSymbol: '@oh-my-dsh/plugin-lab#ReceiptBoxSnapshot', schema: receiptBoxResult },
+    result: { mode: 'strict' as const, typeSymbol: '@oh-my-dsh/plugin-lab#ReceiptBoxSnapshot', create: () => receiptBoxResult },
     sourceLocation: { file: 'src/panel-service.ts', line: 55, column: 3 },
   },
   {
@@ -198,9 +198,9 @@ export const PLUGIN_LAB_REMOTE_DESCRIPTORS = [
     scope: { context: 'agent', wire: 'agentId' },
     parameters: [{
       name: 'agent', wire: 'agentId', source: 'lookup' as const, lookup: 'agent',
-      codec: { mode: 'strict' as const, typeSymbol: '@deepseek-ai/dsh-session/types#SessionId', schema: agentId },
+      codec: { mode: 'strict' as const, typeSymbol: '@deepseek-ai/dsh-session/types#SessionId', create: () => agentId },
     }],
-    result: { mode: 'strict' as const, typeSymbol: '@oh-my-dsh/plugin-lab#pluginLab/inbox:result', schema: textResult },
+    result: { mode: 'strict' as const, typeSymbol: '@oh-my-dsh/plugin-lab#pluginLab/inbox:result', create: () => textResult },
     sourceLocation: { file: 'src/panel-service.ts', line: 43, column: 3 },
   },
 ] as const

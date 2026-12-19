@@ -12,7 +12,7 @@ const clientExternals = [
   '@deepseek-ai/dsh-client-ui-primitives',
   '@deepseek-ai/dsh-client-ui-attachment',
   '@deepseek-ai/dsh-client-schema-form',
-  '@deepseek-ai/dsh-client-runtime/client',
+  '@deepseek-ai/dsh-client-connection/client',
 ]
 
 export default defineConfig({
@@ -23,8 +23,11 @@ export default defineConfig({
   dts: false,
   sourcemap: true,
   clean: false,
-  external: clientExternals,
-  noExternal: id => clientExternals.includes(id) ? undefined : true,
+  minify: true,
+  deps: {
+    neverBundle: clientExternals,
+    alwaysBundle: id => !clientExternals.includes(id),
+  },
   define: {
     'process.env.NODE_ENV': JSON.stringify(process.env.NODE_ENV ?? 'production'),
     'import.meta.env.MODE': JSON.stringify(process.env.NODE_ENV ?? 'production'),

@@ -22,13 +22,13 @@ export declare const TYPERT: {
             readonly codec: {
                 readonly mode: "strict";
                 readonly typeSymbol: "@deepseek-ai/dsh-session/types#SessionId";
-                readonly schema: import("zod").ZodIntersection<import("zod").ZodString, import("zod").ZodUnknown>;
+                readonly create: () => import("zod").ZodIntersection<import("zod").ZodString, import("zod").ZodUnknown>;
             };
         }];
         readonly result: {
             readonly mode: "strict";
             readonly typeSymbol: "@oh-my-dsh/plugin-lab#PluginLabPanelProbe";
-            readonly schema: import("zod").ZodObject<{
+            readonly create: () => import("zod").ZodObject<{
                 active: import("zod").ZodReadonly<import("zod").ZodBoolean>;
                 plugin: import("zod").ZodOptional<import("zod").ZodReadonly<import("zod").ZodObject<{
                     moduleName: import("zod").ZodString;
@@ -71,7 +71,7 @@ export declare const TYPERT: {
             readonly codec: {
                 readonly mode: "strict";
                 readonly typeSymbol: "@deepseek-ai/dsh-session/types#SessionId";
-                readonly schema: import("zod").ZodIntersection<import("zod").ZodString, import("zod").ZodUnknown>;
+                readonly create: () => import("zod").ZodIntersection<import("zod").ZodString, import("zod").ZodUnknown>;
             };
         }, {
             readonly name: "plugin";
@@ -80,7 +80,7 @@ export declare const TYPERT: {
             readonly codec: {
                 readonly mode: "strict";
                 readonly typeSymbol: "@oh-my-dsh/plugin-lab#TrialPluginRef";
-                readonly schema: import("zod").ZodObject<{
+                readonly create: () => import("zod").ZodObject<{
                     moduleName: import("zod").ZodString;
                     version: import("zod").ZodOptional<import("zod").ZodString>;
                 }, import("zod/v4/core").$strip>;
@@ -89,7 +89,7 @@ export declare const TYPERT: {
         readonly result: {
             readonly mode: "strict";
             readonly typeSymbol: "@oh-my-dsh/plugin-lab#PluginLabPanelAction";
-            readonly schema: import("zod").ZodObject<{
+            readonly create: () => import("zod").ZodObject<{
                 ok: import("zod").ZodReadonly<import("zod").ZodBoolean>;
                 text: import("zod").ZodReadonly<import("zod").ZodString>;
                 eventId: import("zod").ZodOptional<import("zod").ZodReadonly<import("zod").ZodString>>;
@@ -121,7 +121,7 @@ export declare const TYPERT: {
             readonly codec: {
                 readonly mode: "strict";
                 readonly typeSymbol: "@deepseek-ai/dsh-session/types#SessionId";
-                readonly schema: import("zod").ZodIntersection<import("zod").ZodString, import("zod").ZodUnknown>;
+                readonly create: () => import("zod").ZodIntersection<import("zod").ZodString, import("zod").ZodUnknown>;
             };
         }, {
             readonly name: "verdict";
@@ -130,7 +130,7 @@ export declare const TYPERT: {
             readonly codec: {
                 readonly mode: "strict";
                 readonly typeSymbol: "@oh-my-dsh/plugin-lab#ExperienceVerdict";
-                readonly schema: import("zod").ZodUnion<readonly [import("zod").ZodLiteral<"good">, import("zod").ZodLiteral<"mixed">, import("zod").ZodLiteral<"bad">]>;
+                readonly create: () => import("zod").ZodUnion<readonly [import("zod").ZodLiteral<"good">, import("zod").ZodLiteral<"mixed">, import("zod").ZodLiteral<"bad">]>;
             };
         }, {
             readonly name: "category";
@@ -139,13 +139,13 @@ export declare const TYPERT: {
             readonly codec: {
                 readonly mode: "strict";
                 readonly typeSymbol: "@oh-my-dsh/plugin-lab#FeedbackCategory";
-                readonly schema: import("zod").ZodUnion<readonly [import("zod").ZodLiteral<"installation">, import("zod").ZodLiteral<"startup">, import("zod").ZodLiteral<"invocation">, import("zod").ZodLiteral<"compatibility">, import("zod").ZodLiteral<"reliability">, import("zod").ZodLiteral<"performance">, import("zod").ZodLiteral<"result_quality">, import("zod").ZodLiteral<"general">]>;
+                readonly create: () => import("zod").ZodUnion<readonly [import("zod").ZodLiteral<"installation">, import("zod").ZodLiteral<"startup">, import("zod").ZodLiteral<"invocation">, import("zod").ZodLiteral<"compatibility">, import("zod").ZodLiteral<"reliability">, import("zod").ZodLiteral<"performance">, import("zod").ZodLiteral<"result_quality">, import("zod").ZodLiteral<"general">]>;
             };
         }];
         readonly result: {
             readonly mode: "strict";
             readonly typeSymbol: "@oh-my-dsh/plugin-lab#PluginLabPanelAction";
-            readonly schema: import("zod").ZodObject<{
+            readonly create: () => import("zod").ZodObject<{
                 ok: import("zod").ZodReadonly<import("zod").ZodBoolean>;
                 text: import("zod").ZodReadonly<import("zod").ZodString>;
                 eventId: import("zod").ZodOptional<import("zod").ZodReadonly<import("zod").ZodString>>;
@@ -177,7 +177,7 @@ export declare const TYPERT: {
             readonly codec: {
                 readonly mode: "strict";
                 readonly typeSymbol: "@deepseek-ai/dsh-session/types#SessionId";
-                readonly schema: import("zod").ZodIntersection<import("zod").ZodString, import("zod").ZodUnknown>;
+                readonly create: () => import("zod").ZodIntersection<import("zod").ZodString, import("zod").ZodUnknown>;
             };
         }, {
             readonly name: "revision";
@@ -186,7 +186,7 @@ export declare const TYPERT: {
             readonly codec: {
                 readonly mode: "strict";
                 readonly typeSymbol: "@oh-my-dsh/plugin-lab#PluginLabRevision";
-                readonly schema: import("zod").ZodObject<{
+                readonly create: () => import("zod").ZodObject<{
                     verdict: import("zod").ZodUnion<readonly [import("zod").ZodLiteral<"good">, import("zod").ZodLiteral<"mixed">, import("zod").ZodLiteral<"bad">]>;
                     category: import("zod").ZodUnion<readonly [import("zod").ZodLiteral<"installation">, import("zod").ZodLiteral<"startup">, import("zod").ZodLiteral<"invocation">, import("zod").ZodLiteral<"compatibility">, import("zod").ZodLiteral<"reliability">, import("zod").ZodLiteral<"performance">, import("zod").ZodLiteral<"result_quality">, import("zod").ZodLiteral<"general">]>;
                     summary: import("zod").ZodString;
@@ -196,7 +196,7 @@ export declare const TYPERT: {
         readonly result: {
             readonly mode: "strict";
             readonly typeSymbol: "@oh-my-dsh/plugin-lab#PluginLabPanelAction";
-            readonly schema: import("zod").ZodObject<{
+            readonly create: () => import("zod").ZodObject<{
                 ok: import("zod").ZodReadonly<import("zod").ZodBoolean>;
                 text: import("zod").ZodReadonly<import("zod").ZodString>;
                 eventId: import("zod").ZodOptional<import("zod").ZodReadonly<import("zod").ZodString>>;
@@ -228,13 +228,13 @@ export declare const TYPERT: {
             readonly codec: {
                 readonly mode: "strict";
                 readonly typeSymbol: "@deepseek-ai/dsh-session/types#SessionId";
-                readonly schema: import("zod").ZodIntersection<import("zod").ZodString, import("zod").ZodUnknown>;
+                readonly create: () => import("zod").ZodIntersection<import("zod").ZodString, import("zod").ZodUnknown>;
             };
         }];
         readonly result: {
             readonly mode: "strict";
             readonly typeSymbol: "@oh-my-dsh/plugin-lab#PluginLabPanelAction";
-            readonly schema: import("zod").ZodObject<{
+            readonly create: () => import("zod").ZodObject<{
                 ok: import("zod").ZodReadonly<import("zod").ZodBoolean>;
                 text: import("zod").ZodReadonly<import("zod").ZodString>;
                 eventId: import("zod").ZodOptional<import("zod").ZodReadonly<import("zod").ZodString>>;
@@ -266,13 +266,13 @@ export declare const TYPERT: {
             readonly codec: {
                 readonly mode: "strict";
                 readonly typeSymbol: "@deepseek-ai/dsh-session/types#SessionId";
-                readonly schema: import("zod").ZodIntersection<import("zod").ZodString, import("zod").ZodUnknown>;
+                readonly create: () => import("zod").ZodIntersection<import("zod").ZodString, import("zod").ZodUnknown>;
             };
         }];
         readonly result: {
             readonly mode: "strict";
             readonly typeSymbol: "@oh-my-dsh/plugin-lab#PluginLabPanelAction";
-            readonly schema: import("zod").ZodObject<{
+            readonly create: () => import("zod").ZodObject<{
                 ok: import("zod").ZodReadonly<import("zod").ZodBoolean>;
                 text: import("zod").ZodReadonly<import("zod").ZodString>;
                 eventId: import("zod").ZodOptional<import("zod").ZodReadonly<import("zod").ZodString>>;
@@ -304,7 +304,7 @@ export declare const TYPERT: {
             readonly codec: {
                 readonly mode: "strict";
                 readonly typeSymbol: "@deepseek-ai/dsh-session/types#SessionId";
-                readonly schema: import("zod").ZodIntersection<import("zod").ZodString, import("zod").ZodUnknown>;
+                readonly create: () => import("zod").ZodIntersection<import("zod").ZodString, import("zod").ZodUnknown>;
             };
         }, {
             readonly name: "eventId";
@@ -313,13 +313,13 @@ export declare const TYPERT: {
             readonly codec: {
                 readonly mode: "strict";
                 readonly typeSymbol: "string";
-                readonly schema: import("zod").ZodString;
+                readonly create: () => import("zod").ZodString;
             };
         }];
         readonly result: {
             readonly mode: "strict";
             readonly typeSymbol: "@oh-my-dsh/plugin-lab#PluginLabPanelAction";
-            readonly schema: import("zod").ZodObject<{
+            readonly create: () => import("zod").ZodObject<{
                 ok: import("zod").ZodReadonly<import("zod").ZodBoolean>;
                 text: import("zod").ZodReadonly<import("zod").ZodString>;
                 eventId: import("zod").ZodOptional<import("zod").ZodReadonly<import("zod").ZodString>>;
@@ -351,7 +351,7 @@ export declare const TYPERT: {
             readonly codec: {
                 readonly mode: "strict";
                 readonly typeSymbol: "@deepseek-ai/dsh-session/types#SessionId";
-                readonly schema: import("zod").ZodIntersection<import("zod").ZodString, import("zod").ZodUnknown>;
+                readonly create: () => import("zod").ZodIntersection<import("zod").ZodString, import("zod").ZodUnknown>;
             };
         }, {
             readonly name: "markRead";
@@ -360,13 +360,13 @@ export declare const TYPERT: {
             readonly codec: {
                 readonly mode: "strict";
                 readonly typeSymbol: "boolean";
-                readonly schema: import("zod").ZodBoolean;
+                readonly create: () => import("zod").ZodBoolean;
             };
         }];
         readonly result: {
             readonly mode: "strict";
             readonly typeSymbol: "@oh-my-dsh/plugin-lab#ReceiptBoxSnapshot";
-            readonly schema: import("zod").ZodObject<{
+            readonly create: () => import("zod").ZodObject<{
                 items: import("zod").ZodReadonly<import("zod").ZodArray<import("zod").ZodReadonly<import("zod").ZodObject<{
                     eventId: import("zod").ZodReadonly<import("zod").ZodString>;
                     plugin: import("zod").ZodReadonly<import("zod").ZodObject<{
@@ -409,13 +409,13 @@ export declare const TYPERT: {
             readonly codec: {
                 readonly mode: "strict";
                 readonly typeSymbol: "@deepseek-ai/dsh-session/types#SessionId";
-                readonly schema: import("zod").ZodIntersection<import("zod").ZodString, import("zod").ZodUnknown>;
+                readonly create: () => import("zod").ZodIntersection<import("zod").ZodString, import("zod").ZodUnknown>;
             };
         }];
         readonly result: {
             readonly mode: "strict";
             readonly typeSymbol: "@oh-my-dsh/plugin-lab#pluginLab/inbox:result";
-            readonly schema: import("zod").ZodString;
+            readonly create: () => import("zod").ZodString;
         };
         readonly sourceLocation: {
             readonly file: "src/panel-service.ts";

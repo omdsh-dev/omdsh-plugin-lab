@@ -361,7 +361,7 @@ export function apply(ctx, rawConfig) {
             if (result.ok) {
                 draftsBySession.delete(key);
                 trials.delete(key);
-                await ctx.commands.execute(agent, '/omdsh-history', new AbortController().signal);
+                await ctx.commands.execute(agent, '/omdsh-history', [], new AbortController().signal);
             }
             return result;
         },

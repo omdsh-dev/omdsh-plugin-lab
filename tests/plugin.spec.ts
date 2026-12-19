@@ -5,17 +5,20 @@ import { join } from 'node:path'
 import { Context } from '@deepseek-ai/cordis'
 import type { Agent } from '@deepseek-ai/dsh-agent'
 import CommandRuntime from '@deepseek-ai/dsh-commands'
-import SessionStore from '@deepseek-ai/dsh-session'
+import SessionStore from '@deepseek-ai/dsh-session-store'
+import { SessionId } from '@deepseek-ai/dsh-session'
+import { MemorySessionDataService, createLiveSession } from '@deepseek-ai/dsh-agent-loop-testkit'
 import { describe, expect, it } from 'vitest'
 import plugin from '../src/index.js'
 import type { PluginLabPanelService } from '../src/panel-service.js'
 
 async function runtime(config: Parameters<typeof plugin.apply>[1]) {
   const ctx = new Context()
+  await ctx.plugin(MemorySessionDataService)
   await ctx.plugin(SessionStore)
   await ctx.plugin(CommandRuntime)
   const fiber = await ctx.plugin(plugin, config)
-  const session = ctx.sessions.create()
+  const session = await createLiveSession(ctx, { id: SessionId('lab-test') })
   const agent = { id: session.id, session } as Agent
   return { ctx, fiber, session, agent, signal: new AbortController().signal }
 }
@@ -26,7 +29,7 @@ describe('DSH strict feedback integration', () => {
     const dataDir = join(root, 'data')
     const { ctx, fiber, agent } = await runtime({ dataDir })
     const panel = ctx.get('pluginLab') as PluginLabPanelService
-    const commandRowsBefore = agent.session.events.filter(event => event.type === 'command/run').length
+    const commandRowsBefore = agent.session.snapshotEvents().filter(event => event.type === 'command/run').length
 
     expect(panel.select(agent, { moduleName: '@example/plugin' })).toMatchObject({ ok: true })
     expect(panel.probe(agent)).toMatchObject({
@@ -58,7 +61,7 @@ describe('DSH strict feedback integration', () => {
     expect(panel.cancel(agent)).toMatchObject({ ok: true })
     await expect(panel.receipts(agent, false)).resolves.toEqual({ items: [], unreadCount: 0 })
     expect(panel.probe(agent)).toMatchObject({ active: false, health: 'unknown' })
-    expect(agent.session.events.filter(event => event.type === 'command/run')).toHaveLength(commandRowsBefore)
+    expect(agent.session.snapshotEvents().filter(event => event.type === 'command/run')).toHaveLength(commandRowsBefore)
 
     const persisted = readFileSync(join(dataDir, 'feedback-v4.ndjson'), 'utf8')
     expect(persisted).not.toContain(String(agent.session.id))
@@ -77,12 +80,12 @@ describe('DSH strict feedback integration', () => {
     ]))
     expect(commandNames).not.toContain('omdsh-reset-id')
 
-    await ctx.commands.execute(agent, '/omdsh-start @example/plugin#1.0.0', signal)
-    const health = await ctx.commands.execute(agent, '/omdsh-probe', signal)
+    await ctx.commands.execute(agent, '/omdsh-start @example/plugin#1.0.0', [], signal)
+    const health = await ctx.commands.execute(agent, '/omdsh-probe', [], signal)
     expect(health?.result.text).toContain('暂时无法判断')
     expect(health?.result.text).toBe('@example/plugin · 暂时无法判断')
 
-    const feedback = await ctx.commands.execute(agent, '/omdsh-result bad reliability', signal)
+    const feedback = await ctx.commands.execute(agent, '/omdsh-result bad reliability', [], signal)
     expect(feedback?.result.text).toContain('稳定性')
     expect(feedback?.result.text).toContain('不好用')
     expect(feedback?.result.text).toContain('不会自动附带本地任务、对话、Prompt、回复、日志或文件')
@@ -108,7 +111,7 @@ describe('DSH strict feedback integration', () => {
       'message', 'stack', 'crash', 'session', 'locale', 'platform', 'path',
     ]
     for (const key of forbidden) expect(stored.event).not.toHaveProperty(key)
-    const inbox = await ctx.commands.execute(agent, '/omdsh-inbox --peek', signal)
+    const inbox = await ctx.commands.execute(agent, '/omdsh-inbox --peek', [], signal)
     expect(inbox?.result.text).toContain('本地待确认 1')
     expect(inbox?.result.text).toContain('尚未发送：@example/plugin#1.0.0 在“稳定性”方面')
     expect(inbox?.result.text).not.toContain(dataDir)
@@ -123,8 +126,8 @@ describe('DSH strict feedback integration', () => {
       ingestUrl: 'http://127.0.0.1:9/events',
       retryIntervalMs: 60_000,
     })
-    await ctx.commands.execute(agent, '/omdsh-start plugin', signal)
-    const feedback = await ctx.commands.execute(agent, '/omdsh-result good general', signal)
+    await ctx.commands.execute(agent, '/omdsh-start plugin', [], signal)
+    const feedback = await ctx.commands.execute(agent, '/omdsh-result good general', [], signal)
     expect(feedback?.result.text).toContain('脱敏 Summary')
     expect(feedback?.result.text).toContain('点击“确认发送这份回执”前不会产生网络请求')
     await fiber.dispose()
@@ -152,16 +155,16 @@ describe('DSH strict feedback integration', () => {
       ingestUrl: `http://127.0.0.1:${address.port}/v1/experience-events`,
       retryIntervalMs: 60_000,
     })
-    await ctx.commands.execute(agent, '/omdsh-start plugin#1.0.0', signal)
+    await ctx.commands.execute(agent, '/omdsh-start plugin#1.0.0', [], signal)
     const panel = ctx.get('pluginLab') as PluginLabPanelService
-    const commandRowsBefore = agent.session.events.filter(event => event.type === 'command/run').length
+    const commandRowsBefore = agent.session.snapshotEvents().filter(event => event.type === 'command/run').length
     expect(panel.record(agent, 'mixed', 'compatibility')).toMatchObject({ ok: true })
-    expect(agent.session.events.filter(event => event.type === 'command/run')).toHaveLength(commandRowsBefore)
+    expect(agent.session.snapshotEvents().filter(event => event.type === 'command/run')).toHaveLength(commandRowsBefore)
     expect(posts).toBe(0)
     const joined = await panel.join(agent)
     expect(joined.text).toContain('PL-STRICT')
     expect(posts).toBe(1)
-    const commandRows = agent.session.events.filter(event => event.type === 'command/run')
+    const commandRows = agent.session.snapshotEvents().filter(event => event.type === 'command/run')
     expect(commandRows).toHaveLength(commandRowsBefore + 1)
     expect(commandRows.at(-1)?.data).toMatchObject({ name: 'omdsh-history' })
     const packet = JSON.parse(body) as Record<string, unknown>
@@ -187,10 +190,10 @@ describe('DSH strict feedback integration', () => {
   it('rejects free-text trial and verdict inputs instead of storing them', async () => {
     const root = mkdtempSync(join(tmpdir(), 'omdsh-plugin-lab-'))
     const { ctx, fiber, agent, signal } = await runtime({ dataDir: join(root, 'data') })
-    const start = await ctx.commands.execute(agent, '/omdsh-start plugin private-task-label', signal)
+    const start = await ctx.commands.execute(agent, '/omdsh-start plugin private-task-label', [], signal)
     expect(start?.result.kind).toBe('error')
-    await ctx.commands.execute(agent, '/omdsh-start plugin', signal)
-    const result = await ctx.commands.execute(agent, '/omdsh-result bad reliability secret-note', signal)
+    await ctx.commands.execute(agent, '/omdsh-start plugin', [], signal)
+    const result = await ctx.commands.execute(agent, '/omdsh-result bad reliability secret-note', [], signal)
     expect(result?.result.kind).toBe('error')
     await fiber.dispose()
   })
@@ -200,13 +203,14 @@ describe('DSH strict feedback integration', () => {
     const root = mkdtempSync(join(tmpdir(), 'omdsh-plugin-lab-'))
     const { ctx, fiber, session, agent, signal } = await runtime({ dataDir: join(root, 'data') })
     expect(process.listeners('uncaughtExceptionMonitor')).toEqual(before)
-    await ctx.commands.execute(agent, '/omdsh-start plugin', signal)
+    await ctx.commands.execute(agent, '/omdsh-start plugin', [], signal)
     session.append('assistant/message', {
       turn: 1,
       step: 1,
+      stream: [],
       message: { role: 'assistant', content: [{ type: 'text', text: 'CANARY_SECRET_TOKEN' }] } as never,
     }, { surfaceOp: 'append' })
-    await ctx.commands.execute(agent, '/omdsh-result good result_quality', signal)
+    await ctx.commands.execute(agent, '/omdsh-result good result_quality', [], signal)
     const stored = readFileSync(join(root, 'data', 'feedback-v4.ndjson'), 'utf8')
     expect(stored).not.toContain('CANARY_SECRET_TOKEN')
     await fiber.dispose()

@@ -1,6 +1,8 @@
 import { Context, Service } from '@deepseek-ai/cordis'
-import type { SessionId } from '@deepseek-ai/dsh-client-runtime/client'
-import { SlotCore, type StoredEntry } from '@deepseek-ai/dsh-client-ui-slots'
+import type { SessionId } from '@deepseek-ai/dsh-client-connection/client'
+import { readFileSync } from 'node:fs'
+import { createRequire } from 'node:module'
+import type { StoredEntry } from '@deepseek-ai/dsh-client-ui-slots'
 import { describe, expect, it, vi } from 'vitest'
 import type { LabInjected } from '../src/client/ExperienceResultCard.js'
 import type { PluginLabInjected } from '../src/client/PluginLabButton.js'
@@ -9,7 +11,17 @@ import type { PluginLabRemote } from '../src/client/controller.js'
 
 const sid = (value: string): SessionId => value as SessionId
 
-/** Published rc.6 exposes SlotCore as ordinary ESM; this thin service adds Cordis fiber ownership. */
+// The browser entry is a loader factory in rc.4. The host ESM entry only exposes apply.
+const bundle = readFileSync(createRequire(import.meta.url).resolve('@deepseek-ai/dsh-client-ui-slots/client'), 'utf8')
+type BrowserSlots = typeof import('@deepseek-ai/dsh-client-ui-slots')
+let slotsModule: BrowserSlots | undefined
+Function('window', bundle)({ __ModuleLoader__: { load(entry: { id: string, factory: () => BrowserSlots }) {
+  expect(entry.id).toBe('@deepseek-ai/dsh-client-ui-slots')
+  slotsModule = entry.factory()
+} } })
+if (!slotsModule) throw new Error('Missing rc.4 slot registry')
+const { SlotCore } = slotsModule
+
 class TestSlotRegistry extends Service {
   readonly core = new SlotCore()
 
@@ -153,8 +165,8 @@ function assistantFace(
   return (entry?.inject as unknown as (id: SessionId) => LabInjected)(sessionId)
 }
 
-describe('rc.6 client plugin contract', () => {
-  it('registers lightweight result and no-reply fallback entries over real rc.6 slots', async () => {
+describe('rc.4 client plugin contract', () => {
+  it('registers lightweight result and no-reply fallback entries over real rc.4 slots', async () => {
     const b = await bench()
     expect(inject).toEqual(['slots', 'remote'])
     expect(b.mount).toHaveBeenCalledOnce()

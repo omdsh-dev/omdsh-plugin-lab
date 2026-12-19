@@ -1,4 +1,4 @@
-import type { ClientContext } from '@deepseek-ai/dsh-client-runtime/client';
+import type { Context as ClientContext } from '@deepseek-ai/cordis';
 export { ExperienceResultCard } from './ExperienceResultCard.js';
 export { InboxButton } from './InboxButton.js';
 export { PluginLabButton } from './PluginLabButton.js';

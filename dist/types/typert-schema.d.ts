@@ -19,13 +19,13 @@ export declare const PLUGIN_LAB_REMOTE_DESCRIPTORS: readonly [{
         readonly codec: {
             readonly mode: "strict";
             readonly typeSymbol: "@deepseek-ai/dsh-session/types#SessionId";
-            readonly schema: z.ZodIntersection<z.ZodString, z.ZodUnknown>;
+            readonly create: () => z.ZodIntersection<z.ZodString, z.ZodUnknown>;
         };
     }];
     readonly result: {
         readonly mode: "strict";
         readonly typeSymbol: "@oh-my-dsh/plugin-lab#PluginLabPanelProbe";
-        readonly schema: z.ZodObject<{
+        readonly create: () => z.ZodObject<{
             active: z.ZodReadonly<z.ZodBoolean>;
             plugin: z.ZodOptional<z.ZodReadonly<z.ZodObject<{
                 moduleName: z.ZodString;
@@ -68,7 +68,7 @@ export declare const PLUGIN_LAB_REMOTE_DESCRIPTORS: readonly [{
         readonly codec: {
             readonly mode: "strict";
             readonly typeSymbol: "@deepseek-ai/dsh-session/types#SessionId";
-            readonly schema: z.ZodIntersection<z.ZodString, z.ZodUnknown>;
+            readonly create: () => z.ZodIntersection<z.ZodString, z.ZodUnknown>;
         };
     }, {
         readonly name: "plugin";
@@ -77,7 +77,7 @@ export declare const PLUGIN_LAB_REMOTE_DESCRIPTORS: readonly [{
         readonly codec: {
             readonly mode: "strict";
             readonly typeSymbol: "@oh-my-dsh/plugin-lab#TrialPluginRef";
-            readonly schema: z.ZodObject<{
+            readonly create: () => z.ZodObject<{
                 moduleName: z.ZodString;
                 version: z.ZodOptional<z.ZodString>;
             }, z.core.$strip>;
@@ -86,7 +86,7 @@ export declare const PLUGIN_LAB_REMOTE_DESCRIPTORS: readonly [{
     readonly result: {
         readonly mode: "strict";
         readonly typeSymbol: "@oh-my-dsh/plugin-lab#PluginLabPanelAction";
-        readonly schema: z.ZodObject<{
+        readonly create: () => z.ZodObject<{
             ok: z.ZodReadonly<z.ZodBoolean>;
             text: z.ZodReadonly<z.ZodString>;
             eventId: z.ZodOptional<z.ZodReadonly<z.ZodString>>;
@@ -118,7 +118,7 @@ export declare const PLUGIN_LAB_REMOTE_DESCRIPTORS: readonly [{
         readonly codec: {
             readonly mode: "strict";
             readonly typeSymbol: "@deepseek-ai/dsh-session/types#SessionId";
-            readonly schema: z.ZodIntersection<z.ZodString, z.ZodUnknown>;
+            readonly create: () => z.ZodIntersection<z.ZodString, z.ZodUnknown>;
         };
     }, {
         readonly name: "verdict";
@@ -127,7 +127,7 @@ export declare const PLUGIN_LAB_REMOTE_DESCRIPTORS: readonly [{
         readonly codec: {
             readonly mode: "strict";
             readonly typeSymbol: "@oh-my-dsh/plugin-lab#ExperienceVerdict";
-            readonly schema: z.ZodUnion<readonly [z.ZodLiteral<"good">, z.ZodLiteral<"mixed">, z.ZodLiteral<"bad">]>;
+            readonly create: () => z.ZodUnion<readonly [z.ZodLiteral<"good">, z.ZodLiteral<"mixed">, z.ZodLiteral<"bad">]>;
         };
     }, {
         readonly name: "category";
@@ -136,13 +136,13 @@ export declare const PLUGIN_LAB_REMOTE_DESCRIPTORS: readonly [{
         readonly codec: {
             readonly mode: "strict";
             readonly typeSymbol: "@oh-my-dsh/plugin-lab#FeedbackCategory";
-            readonly schema: z.ZodUnion<readonly [z.ZodLiteral<"installation">, z.ZodLiteral<"startup">, z.ZodLiteral<"invocation">, z.ZodLiteral<"compatibility">, z.ZodLiteral<"reliability">, z.ZodLiteral<"performance">, z.ZodLiteral<"result_quality">, z.ZodLiteral<"general">]>;
+            readonly create: () => z.ZodUnion<readonly [z.ZodLiteral<"installation">, z.ZodLiteral<"startup">, z.ZodLiteral<"invocation">, z.ZodLiteral<"compatibility">, z.ZodLiteral<"reliability">, z.ZodLiteral<"performance">, z.ZodLiteral<"result_quality">, z.ZodLiteral<"general">]>;
         };
     }];
     readonly result: {
         readonly mode: "strict";
         readonly typeSymbol: "@oh-my-dsh/plugin-lab#PluginLabPanelAction";
-        readonly schema: z.ZodObject<{
+        readonly create: () => z.ZodObject<{
             ok: z.ZodReadonly<z.ZodBoolean>;
             text: z.ZodReadonly<z.ZodString>;
             eventId: z.ZodOptional<z.ZodReadonly<z.ZodString>>;
@@ -174,7 +174,7 @@ export declare const PLUGIN_LAB_REMOTE_DESCRIPTORS: readonly [{
         readonly codec: {
             readonly mode: "strict";
             readonly typeSymbol: "@deepseek-ai/dsh-session/types#SessionId";
-            readonly schema: z.ZodIntersection<z.ZodString, z.ZodUnknown>;
+            readonly create: () => z.ZodIntersection<z.ZodString, z.ZodUnknown>;
         };
     }, {
         readonly name: "revision";
@@ -183,7 +183,7 @@ export declare const PLUGIN_LAB_REMOTE_DESCRIPTORS: readonly [{
         readonly codec: {
             readonly mode: "strict";
             readonly typeSymbol: "@oh-my-dsh/plugin-lab#PluginLabRevision";
-            readonly schema: z.ZodObject<{
+            readonly create: () => z.ZodObject<{
                 verdict: z.ZodUnion<readonly [z.ZodLiteral<"good">, z.ZodLiteral<"mixed">, z.ZodLiteral<"bad">]>;
                 category: z.ZodUnion<readonly [z.ZodLiteral<"installation">, z.ZodLiteral<"startup">, z.ZodLiteral<"invocation">, z.ZodLiteral<"compatibility">, z.ZodLiteral<"reliability">, z.ZodLiteral<"performance">, z.ZodLiteral<"result_quality">, z.ZodLiteral<"general">]>;
                 summary: z.ZodString;
@@ -193,7 +193,7 @@ export declare const PLUGIN_LAB_REMOTE_DESCRIPTORS: readonly [{
     readonly result: {
         readonly mode: "strict";
         readonly typeSymbol: "@oh-my-dsh/plugin-lab#PluginLabPanelAction";
-        readonly schema: z.ZodObject<{
+        readonly create: () => z.ZodObject<{
             ok: z.ZodReadonly<z.ZodBoolean>;
             text: z.ZodReadonly<z.ZodString>;
             eventId: z.ZodOptional<z.ZodReadonly<z.ZodString>>;
@@ -225,13 +225,13 @@ export declare const PLUGIN_LAB_REMOTE_DESCRIPTORS: readonly [{
         readonly codec: {
             readonly mode: "strict";
             readonly typeSymbol: "@deepseek-ai/dsh-session/types#SessionId";
-            readonly schema: z.ZodIntersection<z.ZodString, z.ZodUnknown>;
+            readonly create: () => z.ZodIntersection<z.ZodString, z.ZodUnknown>;
         };
     }];
     readonly result: {
         readonly mode: "strict";
         readonly typeSymbol: "@oh-my-dsh/plugin-lab#PluginLabPanelAction";
-        readonly schema: z.ZodObject<{
+        readonly create: () => z.ZodObject<{
             ok: z.ZodReadonly<z.ZodBoolean>;
             text: z.ZodReadonly<z.ZodString>;
             eventId: z.ZodOptional<z.ZodReadonly<z.ZodString>>;
@@ -263,13 +263,13 @@ export declare const PLUGIN_LAB_REMOTE_DESCRIPTORS: readonly [{
         readonly codec: {
             readonly mode: "strict";
             readonly typeSymbol: "@deepseek-ai/dsh-session/types#SessionId";
-            readonly schema: z.ZodIntersection<z.ZodString, z.ZodUnknown>;
+            readonly create: () => z.ZodIntersection<z.ZodString, z.ZodUnknown>;
         };
     }];
     readonly result: {
         readonly mode: "strict";
         readonly typeSymbol: "@oh-my-dsh/plugin-lab#PluginLabPanelAction";
-        readonly schema: z.ZodObject<{
+        readonly create: () => z.ZodObject<{
             ok: z.ZodReadonly<z.ZodBoolean>;
             text: z.ZodReadonly<z.ZodString>;
             eventId: z.ZodOptional<z.ZodReadonly<z.ZodString>>;
@@ -301,7 +301,7 @@ export declare const PLUGIN_LAB_REMOTE_DESCRIPTORS: readonly [{
         readonly codec: {
             readonly mode: "strict";
             readonly typeSymbol: "@deepseek-ai/dsh-session/types#SessionId";
-            readonly schema: z.ZodIntersection<z.ZodString, z.ZodUnknown>;
+            readonly create: () => z.ZodIntersection<z.ZodString, z.ZodUnknown>;
         };
     }, {
         readonly name: "eventId";
@@ -310,13 +310,13 @@ export declare const PLUGIN_LAB_REMOTE_DESCRIPTORS: readonly [{
         readonly codec: {
             readonly mode: "strict";
             readonly typeSymbol: "string";
-            readonly schema: z.ZodString;
+            readonly create: () => z.ZodString;
         };
     }];
     readonly result: {
         readonly mode: "strict";
         readonly typeSymbol: "@oh-my-dsh/plugin-lab#PluginLabPanelAction";
-        readonly schema: z.ZodObject<{
+        readonly create: () => z.ZodObject<{
             ok: z.ZodReadonly<z.ZodBoolean>;
             text: z.ZodReadonly<z.ZodString>;
             eventId: z.ZodOptional<z.ZodReadonly<z.ZodString>>;
@@ -348,7 +348,7 @@ export declare const PLUGIN_LAB_REMOTE_DESCRIPTORS: readonly [{
         readonly codec: {
             readonly mode: "strict";
             readonly typeSymbol: "@deepseek-ai/dsh-session/types#SessionId";
-            readonly schema: z.ZodIntersection<z.ZodString, z.ZodUnknown>;
+            readonly create: () => z.ZodIntersection<z.ZodString, z.ZodUnknown>;
         };
     }, {
         readonly name: "markRead";
@@ -357,13 +357,13 @@ export declare const PLUGIN_LAB_REMOTE_DESCRIPTORS: readonly [{
         readonly codec: {
             readonly mode: "strict";
             readonly typeSymbol: "boolean";
-            readonly schema: z.ZodBoolean;
+            readonly create: () => z.ZodBoolean;
         };
     }];
     readonly result: {
         readonly mode: "strict";
         readonly typeSymbol: "@oh-my-dsh/plugin-lab#ReceiptBoxSnapshot";
-        readonly schema: z.ZodObject<{
+        readonly create: () => z.ZodObject<{
             items: z.ZodReadonly<z.ZodArray<z.ZodReadonly<z.ZodObject<{
                 eventId: z.ZodReadonly<z.ZodString>;
                 plugin: z.ZodReadonly<z.ZodObject<{
@@ -406,13 +406,13 @@ export declare const PLUGIN_LAB_REMOTE_DESCRIPTORS: readonly [{
         readonly codec: {
             readonly mode: "strict";
             readonly typeSymbol: "@deepseek-ai/dsh-session/types#SessionId";
-            readonly schema: z.ZodIntersection<z.ZodString, z.ZodUnknown>;
+            readonly create: () => z.ZodIntersection<z.ZodString, z.ZodUnknown>;
         };
     }];
     readonly result: {
         readonly mode: "strict";
         readonly typeSymbol: "@oh-my-dsh/plugin-lab#pluginLab/inbox:result";
-        readonly schema: z.ZodString;
+        readonly create: () => z.ZodString;
     };
     readonly sourceLocation: {
         readonly file: "src/panel-service.ts";
