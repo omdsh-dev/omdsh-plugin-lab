@@ -1,5 +1,5 @@
 import type { MessageId } from '@deepseek-ai/dsh-client-connection/client';
-import type { ConversationNode } from '@deepseek-ai/dsh-client-runtime/client';
+import type { ConversationNode } from '@deepseek-ai/dsh-client-ui-conversation/client';
 export interface AssistantAnchor {
     readonly messageId: MessageId;
     readonly time: number;

@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useState, type CSSProperties } from 'react'
+import type { ChatSnapshot } from '@deepseek-ai/dsh-client-ui-chat/client'
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import type { InjectFace, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots'
 import type {
   ExperienceVerdict, FeedbackCategory, PluginLabRevision, ReceiptBoxSnapshot, ReceiptProgressItem, TrialPluginRef,
 } from '../protocol.js'
-import type { LabController } from './controller.js'
+import type { LabController, LabView } from './controller.js'
 import { ExperienceReceiptControls } from './ExperienceReceiptControls.js'
 import { latestAssistantAnchor } from './message-anchor.js'
 
@@ -99,11 +100,12 @@ function safeTrackingUrl(value: string | undefined): string | undefined {
 
 /** One persistent receipt entry for selection, feedback and progress. */
 export function PluginLabButton({
-  useSession, usePluginLab, record, revise, join, cancel, dismiss,
+  useChat, usePluginLab, record, revise, join, cancel, dismiss,
   selectPlugin, listPlugins, loadReceipts, discardReceipt,
 }: PluginLabButtonProps) {
-  const view = usePluginLab(value => value)
-  const latest = useSession(snapshot => latestAssistantAnchor(snapshot.nodes))
+  const opener = useRef<HTMLButtonElement | null>(null)
+  const view = usePluginLab((value: LabView) => value)
+  const latest = useChat((snapshot: ChatSnapshot) => latestAssistantAnchor(snapshot.legacy.nodes))
   const [open, setOpen] = useState(false)
   const [selecting, setSelecting] = useState(false)
   const [showAll, setShowAll] = useState(false)
@@ -145,6 +147,7 @@ export function PluginLabButton({
   const toggleReceipt = (): void => {
     if (open) {
       setOpen(false)
+      opener.current?.focus()
       setSelecting(false)
       setShowAll(false)
       setExpandedEventId(undefined)
@@ -168,7 +171,7 @@ export function PluginLabButton({
 
   return (
     <span style={{ display: 'grid', width: '100%', justifyItems: 'end', gap: 6, padding: '2px 0' }}>
-      <button type="button" style={toolbarButton} aria-expanded={open} onClick={toggleReceipt}>
+      <button type="button" ref={opener} style={toolbarButton} aria-expanded={open} onClick={toggleReceipt}>
         {entryLabel}
       </button>
 

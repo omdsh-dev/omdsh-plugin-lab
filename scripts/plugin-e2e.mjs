@@ -1,65 +1,170 @@
-import { mkdtempSync, readFileSync } from 'node:fs'
+// Exercise a packed plugin against stock DSH in a disposable profile.
+// No sibling checkout, user sessions, model credentials or real tasks.
+import assert from 'node:assert/strict'
+import { execFile, spawn } from 'node:child_process'
+import { once } from 'node:events'
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { basename, join, resolve } from 'node:path'
-import { spawn, spawnSync } from 'node:child_process'
-import process from 'node:process'
+import { join, resolve } from 'node:path'
+import { setTimeout as sleep } from 'node:timers/promises'
+import { promisify } from 'node:util'
+import { createRequire } from 'node:module'
+import { readFileSync } from 'node:fs'
 import * as React from 'react'
 import * as ReactJsxRuntime from 'react/jsx-runtime'
 
-const project = resolve(import.meta.dirname, '..')
-const root = mkdtempSync(join(tmpdir(), 'omdsh-plugin-lab-e2e-'))
-const pack = run('pnpm', ['pack', '--pack-destination', root], project)
-const tarballLine = pack.trim().split('\n').at(-1)
-if (tarballLine === undefined) throw new Error('pnpm pack did not return a tarball path')
-const tarball = resolve(project, tarballLine)
-const dshHome = join(root, 'dsh-home')
-// The Web profile exercises both the Host bundle and package.json dsh.client
-// discovery; a headless custom profile would only prove the Host half.
-const profile = 'web'
-const dsh = join(project, 'node_modules', '.bin', 'dsh')
-const env = {
-  ...process.env,
-  DSH_HOME: dshHome,
-  DSH_TELEMETRY_DISABLED: '1',
-  NO_COLOR: '1',
-}
+const exec = promisify(execFile)
+const plugin = resolve(import.meta.dirname, '..')
+const manifestRoot = resolve(process.env.DSH_TEST_ROOT || plugin, 'package.json')
+const hostRequire = createRequire(manifestRoot)
+const { startMockLlmServer } = await import(hostRequire.resolve('@deepseek-ai/dsh-llm-mock-server'))
+const { chromium } = hostRequire('playwright')
+const host = resolve(manifestRoot, '../node_modules/@deepseek-ai/dsh')
+const cli = join(host, 'lib/bin.js')
+const manifest = JSON.parse(await readFile(join(plugin, 'package.json')))
+const version = JSON.parse(await readFile(join(host, 'package.json'))).version
+assert.equal(version, manifest.engines.dsh)
+const root = await mkdtemp(join(tmpdir(), 'dsh-stock-'))
+const cwd = join(root, 'project')
+const key = 'local-test-only'
+const reply = 'Synthetic stock answer 834'
+let mock, server, browser
+let stage = 'setup'
 
-if (run(dsh, ['--version'], project, env) !== '0.1.0-rc.6') {
-  throw new Error('plugin e2e must run against DSH 0.1.0-rc.6')
-}
-run(dsh, ['plugin', '--profile', profile, 'add', tarball], project, env)
-const profileManifest = JSON.parse(readFileSync(join(dshHome, 'profiles', profile, 'package.json'), 'utf8'))
-if (profileManifest.dependencies?.['@oh-my-dsh/plugin-lab'] === undefined) {
-  throw new Error('dsh plugin add did not install @oh-my-dsh/plugin-lab')
-}
-if (!profileManifest.dsh?.profile?.bundles?.includes('@oh-my-dsh/plugin-lab')) {
-  throw new Error('dsh plugin add did not activate the bundle')
-}
-const installedRoot = join(dshHome, 'profiles', profile, 'node_modules', '@oh-my-dsh', 'plugin-lab')
-const installedManifest = JSON.parse(readFileSync(join(installedRoot, 'package.json'), 'utf8'))
-if (installedManifest.exports?.['./client']?.default !== './dist/client.js') {
-  throw new Error('installed package does not expose the Web client plugin')
-}
-if (installedManifest.dsh?.client?.platform !== 'web') {
-  throw new Error('installed package does not declare a Web dsh.client')
-}
-assertClientRegistration(readFileSync(join(installedRoot, 'dist', 'client.js'), 'utf8'))
-assertStrictHostArtifact(
-  readFileSync(join(installedRoot, 'dist', 'index.js'), 'utf8'),
-  readFileSync(join(installedRoot, 'dist', 'agent-tool.js'), 'utf8'),
-)
-const dumped = run(dsh, ['--profile', profile, '--dump-config'], project, env)
-if (!dumped.includes('omdsh-plugin-lab') || !dumped.includes('@oh-my-dsh/plugin-lab')) {
-  throw new Error(`dumped config does not contain Plugin Lab\n${dumped}`)
-}
-await bootAndInspect(dsh, project, profile, env)
-run(dsh, ['plugin', '--profile', profile, 'remove', '@oh-my-dsh/plugin-lab'], project, env)
-const removedManifest = JSON.parse(readFileSync(join(dshHome, 'profiles', profile, 'package.json'), 'utf8'))
-if (removedManifest.dsh?.profile?.bundles?.includes('@oh-my-dsh/plugin-lab')) {
-  throw new Error('dsh plugin remove left the bundle active')
-}
+try {
+  await mkdir(cwd)
+  mock = await startMockLlmServer({
+    sequence: ['reasoning_success'], repeatLast: true, apiKey: key,
+    reasoningText: 'Synthetic reasoning', successText: reply,
+  })
+  assert.equal(new URL(mock.baseURL).hostname, '127.0.0.1')
+  const env = {
+    HOME: root, TMPDIR: root, PATH: process.env.PATH, LANG: 'en_US.UTF-8', CI: '1',
+    DSH_HOME: join(root, '.dsh'), DSH_TELEMETRY_DISABLED: '1',
+    DEEPSEEK_BASE_URL: mock.baseURL, DEEPSEEK_API_KEY: key,
+  }
+  const run = (...args) => exec(process.execPath, [cli, ...args], { cwd, env, timeout: 60_000 })
+  stage = 'pack and install'
+  const packed = await exec('npm', ['pack', '--ignore-scripts', '--json', '--pack-destination', root], {
+    cwd: plugin, env, timeout: 30_000,
+  })
+  const [{ filename }] = JSON.parse(packed.stdout)
+  await run('plugin', '--profile', 'web', 'add', join(root, filename), '--ignore-scripts')
+  stage = 'installed package metadata and loader factory'
+  const profileDir = join(root, '.dsh/profiles/web')
+  const installed = JSON.parse(await readFile(join(profileDir, 'package.json')))
+  assert.ok(installed.dependencies?.[manifest.name])
+  assert.ok(installed.dsh.profile.bundles.includes(manifest.name))
+  const installedRoot = join(profileDir, 'node_modules', manifest.name)
+  const installedManifest = JSON.parse(readFileSync(join(installedRoot, 'package.json'), 'utf8'))
+  if (installedManifest.exports?.['./client']?.default !== './dist/client.js') {
+    throw new Error('installed package does not expose the Web client plugin')
+  }
+  if (installedManifest.dsh?.client?.platform !== 'web') {
+    throw new Error('installed package does not declare a Web dsh.client')
+  }
+  assertClientRegistration(readFileSync(join(installedRoot, 'dist', 'client.js'), 'utf8'))
+  assertStrictHostArtifact(
+    readFileSync(join(installedRoot, 'dist', 'index.js'), 'utf8'),
+    readFileSync(join(installedRoot, 'dist', 'agent-tool.js'), 'utf8'),
+  )
+  const { stdout: dumped } = await run('--profile', 'web', '--dump-config')
+  assert.ok(dumped.includes('omdsh-plugin-lab') && dumped.includes(manifest.name))
+  stage = 'synthetic task'
+  const seed = await run('headless', 'Synthetic stock question 834')
+  assert.ok(seed.stdout.includes(reply))
+  const overlay = join(root, 'offline.yml')
+  await writeFile(overlay, [
+    '- id: session-log-deepseek', '  config: {enabled: false}',
+    '- id: ui-plugin-manager', '  config: {registryProbeEnabled: false}',
+    '- id: session-telemetry-otel', '  disabled: true', '',
+  ].join('\n'))
+  stage = 'loopback web server'
+  server = spawn(process.execPath, [
+    cli, '--profile', 'web', '--patch', overlay, '--no-open', '--port', '0', '--host', '127.0.0.1',
+  ], { cwd, env })
+  let output = ''
+  // DSH prints a private login URL on startup. Never forward logs to CI.
+  for (const stream of [server.stdout, server.stderr]) {
+    stream.on('data', chunk => { output = (output + chunk).slice(-16_384) })
+  }
+  let url
+  for (let i = 0; i < 300 && server.exitCode === null; i++) {
+    url = output.match(/dsh web: (http:\/\/127\.0\.0\.1:\d+\/\S*)/)?.[1]
+    if (url) break
+    await sleep(200)
+  }
+  assert.ok(url)
+  stage = 'browser startup'
+  browser = await chromium.launch()
+  const page = await browser.newPage({ locale: 'en-US', viewport: { width: 1440, height: 1000 } })
+  page.setDefaultTimeout(12_000)
+  await page.route('**/*', route => new URL(route.request().url()).origin === new URL(url).origin
+    ? route.continue() : route.abort())
+  await page.goto(url, { waitUntil: 'domcontentloaded' })
+  const by = (role, name) => page.getByRole(role, { name, exact: true })
+  const button = name => by('button', name)
+  const press = key => page.keyboard.press(key)
+  const focused = locator => locator.evaluate(el => el === document.activeElement)
+  async function tabTo(locator) {
+    await locator.waitFor()
+    for (let i = 0; i < 80; i++) {
+      if (await focused(locator)) return
+      await press('Tab')
+    }
+    assert.fail('Unreachable by Tab')
+  }
 
-console.log(`plugin e2e passed: ${basename(tarball)}`)
+  stage = 'first run'
+  for (const name of ['Continue', 'Configure later']) {
+    const prompt = button(name)
+    await prompt.waitFor({ timeout: 4000 }).catch(() => {})
+    if (await prompt.isVisible()) await prompt.press('Enter')
+  }
+  stage = 'open the synthetic conversation'
+  const session = page.getByText(/Synthetic stock (question|answer)/).first()
+  await session.waitFor()
+  await session.click()
+  await page.getByText("Synthetic stock question 834", { exact: true }).first().waitFor()
+  stage = 'receipt controls'
+  const entry = page.getByRole('button', { name: /^体验回执/ })
+  await tabTo(entry)
+  await press('Enter')
+  const region = by('region', '体验回执')
+  await region.waitFor()
+  await region.getByText('还没有体验回执。').waitFor()
+  stage = 'read the live plugin inventory'
+  await region.getByRole('button', { name: /选择插件/ }).press('Enter')
+  const search = region.getByRole('textbox', { name: '搜索已安装插件' })
+  await search.fill('dsh-session-store')
+  await region.getByText('@deepseek-ai/dsh-session-store', { exact: true }).first().waitFor()
+  await tabTo(button('关闭体验回执'))
+  await press('Enter')
+  await region.waitFor({ state: 'hidden' })
+  assert.ok(await focused(entry))
+  stage = 'uninstall'
+  await browser.close()
+  const closed = once(server, 'close')
+  server.kill('SIGTERM')
+  await Promise.race([closed, sleep(6000, undefined, { ref: false }).then(() => { throw new Error('Shutdown timed out') })])
+  await run('plugin', '--profile', 'web', 'remove', manifest.name)
+  const removed = JSON.parse(await readFile(join(root, '.dsh/profiles/web/package.json')))
+  assert(!removed.dsh?.profile?.bundles?.includes(manifest.name))
+  assert(!removed.dependencies?.[manifest.name])
+  console.log(`PASS stock DSH ${version} + ${manifest.name}@${manifest.version} install, keyboard interaction and removal`)
+} catch {
+  console.error(`FAIL stock DSH ${version} during ${stage}`)
+  process.exitCode = 1
+} finally {
+  await browser?.close().catch(() => {})
+  if (server && server.exitCode === null && server.signalCode === null) {
+    server.kill('SIGTERM')
+    await Promise.race([once(server, 'close'), sleep(3000, undefined, { ref: false })])
+    if (server.exitCode === null && server.signalCode === null) server.kill('SIGKILL')
+  }
+  await mock?.close()
+  await rm(root, { recursive: true, force: true, maxRetries: 4 })
+}
 
 function assertClientRegistration(source) {
   let registration
@@ -70,7 +175,7 @@ function assertClientRegistration(source) {
   }
   Function('window', source)(browserWindow)
   if (registration?.id !== '@oh-my-dsh/plugin-lab' || typeof registration.factory !== 'function') {
-    throw new Error('client artifact did not register with the rc.6 __ModuleLoader__ protocol')
+    throw new Error('client artifact did not register with the 0.3.0-rc.4 __ModuleLoader__ protocol')
   }
   const modules = {
     react: React,
@@ -100,79 +205,5 @@ function assertStrictHostArtifact(indexSource, toolSource) {
     if (source.includes(forbidden)) {
       throw new Error(`installed Host artifact retained forbidden v1 path: ${forbidden}`)
     }
-  }
-}
-
-function run(command, args, cwd, commandEnv = process.env) {
-  const result = spawnSync(command, args, {
-    cwd,
-    env: commandEnv,
-    encoding: 'utf8',
-    stdio: ['ignore', 'pipe', 'pipe'],
-  })
-  if (result.status !== 0) {
-    throw new Error(`${command} ${args.join(' ')} failed (${result.status})\n${result.stdout}\n${result.stderr}`)
-  }
-  return result.stdout.trim()
-}
-
-async function bootAndInspect(command, cwd, profileName, commandEnv) {
-  const child = spawn(command, ['--profile', profileName, '--port', '0'], {
-    cwd,
-    env: commandEnv,
-    stdio: ['ignore', 'pipe', 'pipe'],
-  })
-  let output = ''
-  const url = await new Promise((resolveUrl, reject) => {
-    const timer = setTimeout(() => {
-      reject(new Error(`DSH Web did not publish a listening URL\n${output}`))
-    }, 15_000)
-    const capture = (chunk) => {
-      output += chunk
-      const matched = output.match(/dsh web: (http:\/\/[^\s]+)/u)
-      if (matched?.[1] !== undefined) {
-        clearTimeout(timer)
-        resolveUrl(matched[1])
-      }
-    }
-    child.stdout.on('data', capture)
-    child.stderr.on('data', capture)
-    child.once('exit', (code) => {
-      clearTimeout(timer)
-      reject(new Error(`DSH profile exited before listening (${code})\n${output}`))
-    })
-  })
-  try {
-    const home = await fetch(url)
-    if (!home.ok) throw new Error(`DSH Web homepage returned HTTP ${home.status}`)
-    const html = await home.text()
-    const escapedId = '@oh-my-dsh/plugin-lab'.replaceAll('/', '\\/')
-    const entry = html.match(new RegExp(`"id":"${escapedId}","url":"([^"]+)"`, 'u'))
-    if (entry?.[1] === undefined) {
-      throw new Error(`DSH Web boot manifest omitted @oh-my-dsh/plugin-lab\n${html.slice(0, 2_000)}`)
-    }
-    const client = await fetch(new URL(entry[1], url))
-    if (!client.ok) throw new Error(`DSH Web client artifact returned HTTP ${client.status}`)
-    const source = await client.text()
-    if (!source.startsWith('window.__ModuleLoader__.load({ id: "@oh-my-dsh/plugin-lab"')) {
-      throw new Error('served client artifact does not use the rc.6 module loader protocol')
-    }
-  } finally {
-    await interrupt(child, output)
-  }
-}
-
-async function interrupt(child, output) {
-  if (child.exitCode !== null) return
-  child.kill('SIGINT')
-  const exit = await Promise.race([
-    new Promise(resolve => child.once('exit', (code, signal) => resolve({ code, signal }))),
-    new Promise((_, reject) => setTimeout(() => reject(new Error('DSH profile did not stop after SIGINT')), 10_000)),
-  ]).catch(error => {
-    child.kill('SIGKILL')
-    throw error
-  })
-  if (exit.code !== 130 && exit.signal !== 'SIGINT') {
-    throw new Error(`DSH profile stopped unexpectedly (${JSON.stringify(exit)})\n${output}`)
   }
 }
