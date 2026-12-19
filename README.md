@@ -36,6 +36,15 @@ flowchart LR
 
 Agent 可能已经拥有当前任务的正常会话上下文，但 Plugin Lab 工具不接受这些内容作为参数，也不读 Session 事件。客户端只用消息 ID 和时间把按钮挂到正确回复，不读取内容块。建议只由 Host 状态确定；主观体验由用户点击，并在 Summary 预览中再次确认。
 
+## 安装候选版
+
+在 DSH `0.3.0-rc.4` 使用完整版本号。默认仅保存在本机，确认授权后才会向已配置的服务发送反馈。
+
+```sh
+dsh plugin --profile web add @oh-my-dsh/plugin-lab@0.7.0-rc.2 --ignore-scripts
+dsh --profile web
+```
+
 ## 安装开发版本
 
 ```sh
@@ -43,13 +52,13 @@ pnpm install --frozen-lockfile
 pnpm exec playwright install chromium
 pnpm test:all
 pnpm pack:release
-dsh plugin --profile web add ./oh-my-dsh-plugin-lab-0.7.0-rc.1.tgz
+dsh plugin --profile web add ./oh-my-dsh-plugin-lab-0.7.0-rc.2.tgz
 dsh --profile web
 ```
 
 Plugin Lab 是标准 DSH Bundle：`package.json` 通过 `dsh.bundle.patch` 声明 Host 插件，通过 `dsh.client` 注册一个输入区回执入口和回复下方的上下文快捷操作。插件选择、探活、脱敏预览、确认提交与进度查看都在这一入口中完成。
 
-版本 `0.7.0-rc.1` 锁定 DSH `0.3.0-rc.4`。完整测试会执行真实的 0.3.0-rc.4 打包、安装、Host/Web 启动、Client Loader 注册和卸载。
+版本 `0.7.0-rc.2` 锁定 DSH `0.3.0-rc.4`。完整测试会执行真实的 0.3.0-rc.4 打包、安装、Host/Web 启动、Client Loader 注册和卸载。
 
 ## 兼容命令与 Agent 工具
 
