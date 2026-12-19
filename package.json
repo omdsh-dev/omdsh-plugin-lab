@@ -1,8 +1,16 @@
 {
   "name": "@oh-my-dsh/plugin-lab",
-  "version": "0.7.0-rc.1",
+  "version": "0.7.0-rc.2",
   "description": "DSH privacy-first plugin health, confirmed category summaries and aggregate fix flywheel",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/omdsh-dev/omdsh-plugin-lab.git"
+  },
+  "publishConfig": {
+    "access": "public",
+    "tag": "next"
+  },
   "type": "module",
   "files": [
     "dist",
