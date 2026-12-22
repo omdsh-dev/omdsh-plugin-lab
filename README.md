@@ -58,7 +58,7 @@ dsh --profile web
 
 Plugin Lab 是标准 DSH Bundle：`package.json` 通过 `dsh.bundle.patch` 声明 Host 插件，通过 `dsh.client` 注册一个输入区回执入口和回复下方的上下文快捷操作。插件选择、探活、脱敏预览、确认提交与进度查看都在这一入口中完成。
 
-版本 `0.7.0-rc.2` 锁定 DSH `0.3.0-rc.4`。完整测试会执行真实的 0.3.0-rc.4 打包、安装、Host/Web 启动、Client Loader 注册和卸载。
+版本 `0.7.0-rc.2` 在 DSH `0.3.0-rc.4` 上实测，声明的范围是 `engines.dsh: ">=0.3.0-rc.4 <=0.3.0"`：之后的 0.3.0 候选版和 0.3.0 正式版仍可安装，0.3.1 及以后需要发新版。完整测试会执行真实的 0.3.0-rc.4 打包、安装、Host/Web 启动、Client Loader 注册和卸载。
 
 ## 兼容命令与 Agent 工具
 
