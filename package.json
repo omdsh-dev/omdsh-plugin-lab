@@ -1,6 +1,6 @@
 {
   "name": "@oh-my-dsh/plugin-lab",
-  "version": "0.7.0-rc.2",
+  "version": "0.7.0-rc.3",
   "description": "DSH privacy-first plugin health, confirmed category summaries and aggregate fix flywheel",
   "license": "MIT",
   "repository": {
