@@ -12,6 +12,7 @@ import { createRequire } from 'node:module'
 import { readFileSync } from 'node:fs'
 import * as React from 'react'
 import * as ReactJsxRuntime from 'react/jsx-runtime'
+import { admits } from './dsh-range.mjs'
 
 const exec = promisify(execFile)
 const plugin = resolve(import.meta.dirname, '..')
@@ -23,7 +24,7 @@ const host = resolve(manifestRoot, '../node_modules/@deepseek-ai/dsh')
 const cli = join(host, 'lib/bin.js')
 const manifest = JSON.parse(await readFile(join(plugin, 'package.json')))
 const version = JSON.parse(await readFile(join(host, 'package.json'))).version
-assert.equal(version, manifest.engines.dsh)
+assert.ok(admits(manifest.engines.dsh, version), `DSH ${version} is outside engines.dsh ${manifest.engines.dsh}`)
 const root = await mkdtemp(join(tmpdir(), 'dsh-stock-'))
 const cwd = join(root, 'project')
 const key = 'local-test-only'
